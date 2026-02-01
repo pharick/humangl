@@ -2,6 +2,7 @@
 
 #include "Cube.hpp"
 #include "data_structures/MatrixStack.hpp"
+#include "init/ImguiContext.hpp"
 #include "math/Mat4.hpp"
 #include "math/Quaternion.hpp"
 
@@ -24,7 +25,8 @@ constexpr float far = 100.0f;
 
 HumanGL::HumanGL(int window_width, int window_height, const std::string& window_title)
 	: glfw_context_{}, window_{window_width, window_height, window_title, window_hints},
-	  glew_context_{}, shader_program_{}, cube_{vertex_shader_position_location} {
+	  glew_context_{}, imgui_context_{window_}, shader_program_{},
+	  cube_{vertex_shader_position_location} {
 	prepareShaders();
 
 	glfwSetWindowUserPointer(window_, this);
@@ -76,7 +78,17 @@ void HumanGL::mainLoop() {
 
 	while (!glfwWindowShouldClose(window_)) {
 		glfwPollEvents();
+
+		ImGui_ImplOpenGL3_NewFrame();
+		ImGui_ImplGlfw_NewFrame();
+		ImGui::NewFrame();
+
+		renderGui();
 		renderFrame();
+
+		ImGui::Render();
+		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
 		glfwSwapBuffers(window_);
 	}
 }
@@ -87,10 +99,18 @@ void HumanGL::renderFrame() {
 
 	MatrixStack model_matrix_stack;
 	auto frame = model_matrix_stack.push();
-	frame *= Quaternion::fromAxisAngle({0.0f, 1.0f, 0.0f}, 5.0f).toMatrix();
+	frame *= Quaternion::fromAxisAngle({0.0f, 1.0f, 0.0f}, Mat4::radians(rotations_.body)).toMatrix();
 
 	shader_program_.use();
 	shader_program_.setUniform(model_matrix_uniform_location_, frame.top());
 	cube_.draw();
 	shader_program_.unuse();
+}
+
+void HumanGL::renderGui() {
+	ImGui::Begin("Rotations");
+
+	ImGui::SliderFloat("Body Rotation", &rotations_.body, -180.0f, 180.0f);
+
+	ImGui::End();
 }

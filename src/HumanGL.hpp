@@ -8,8 +8,13 @@
 #include "init/GlewContext.hpp"
 #include "init/GlfwContext.hpp"
 #include "init/GlfwWindow.hpp"
+#include "init/ImguiContext.hpp"
 
 #include "shaders/ShaderProgram.hpp"
+
+struct Rotations {
+    float body = 0.0f;
+};
 
 class HumanGL {
 public:
@@ -24,6 +29,7 @@ private:
 	GlfwContext glfw_context_;
 	GlfwWindow window_;
 	GlewContext glew_context_;
+	ImguiContext imgui_context_;
 
 	ShaderProgram shader_program_;
 	Cube cube_;
@@ -32,8 +38,11 @@ private:
 	GLint view_matrix_uniform_location_ = -1;
 	GLint projection_matrix_uniform_location_ = -1;
 
+	Rotations rotations_;
+
 	void prepareShaders();
 	void renderFrame();
+	void renderGui();
 
 	static void resizeWindow(GLFWwindow* window, int width, int height);
 };
