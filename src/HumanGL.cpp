@@ -23,6 +23,11 @@ constexpr float fov = 45.0f;
 constexpr float near = 0.1f;
 constexpr float far = 100.0f;
 
+static constexpr float BASE_TORSO_WIDTH = 0.6f;
+static constexpr float BASE_TORSO_HEIGHT = 0.8f;
+static constexpr float BASE_TORSO_DEPTH = 0.3f;
+static constexpr float BASE_HEAD_SIZE = 0.4f;
+
 HumanGL::HumanGL(int window_width, int window_height, const std::string& window_title)
 	: glfw_context_{}, window_{window_width, window_height, window_title, window_hints},
 	  glew_context_{}, imgui_context_{window_}, shader_program_{},
@@ -45,7 +50,7 @@ void HumanGL::prepareShaders() {
 	projection_matrix_uniform_location_ =
 		shader_program_.getUniformLocation(projection_matrix_uniform);
 
-	auto view_matrix = Mat4::translate({0.0f, 0.0f, -5.0f});
+	auto view_matrix = Mat4::translate({0.0f, 0.0f, -3.0f});
 	shader_program_.use();
 	shader_program_.setUniform(view_matrix_uniform_location_, view_matrix);
 	shader_program_.unuse();
@@ -98,12 +103,31 @@ void HumanGL::renderFrame() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	MatrixStack model_matrix_stack;
-	auto frame = model_matrix_stack.push();
-	frame *= Quaternion::fromAxisAngle({0.0f, 1.0f, 0.0f}, Mat4::radians(rotations_.body)).toMatrix();
 
 	shader_program_.use();
-	shader_program_.setUniform(model_matrix_uniform_location_, frame.top());
-	cube_.draw();
+
+	{
+		auto body_frame = model_matrix_stack.push();
+		body_frame *= Quaternion::fromAxisAngle({0.0f, 1.0f, 0.0f}, Mat4::radians(rotations_.body))
+						  .toMatrix();
+
+		{
+			auto torso_frame = model_matrix_stack.push();
+			torso_frame *= Mat4::scale({BASE_TORSO_WIDTH, BASE_TORSO_HEIGHT, BASE_TORSO_DEPTH});
+			shader_program_.setUniform(model_matrix_uniform_location_, torso_frame.top());
+			cube_.draw();
+		}
+
+		{
+			auto head_frame = model_matrix_stack.push();
+			head_frame *= Mat4::translate({0.0f, BASE_TORSO_HEIGHT / 2.0f, 0.0f});
+			head_frame *= Mat4::translate({0.0f, BASE_HEAD_SIZE / 2.0f, 0.0f});
+			head_frame *= Mat4::scale({BASE_HEAD_SIZE, BASE_HEAD_SIZE, BASE_HEAD_SIZE});
+			shader_program_.setUniform(model_matrix_uniform_location_, head_frame.top());
+			cube_.draw();
+		}
+	}
+
 	shader_program_.unuse();
 }
 
