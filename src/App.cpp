@@ -1,7 +1,5 @@
-#include "HumanGL.hpp"
+#include "App.hpp"
 
-#include "Cube.hpp"
-#include "data_structures/MatrixStack.hpp"
 #include "init/ImguiContext.hpp"
 #include "math/Mat4.hpp"
 #include "math/Quaternion.hpp"
@@ -23,26 +21,21 @@ constexpr float fov = 45.0f;
 constexpr float near = 0.1f;
 constexpr float far = 100.0f;
 
-static constexpr float BASE_TORSO_WIDTH = 0.6f;
-static constexpr float BASE_TORSO_HEIGHT = 0.8f;
-static constexpr float BASE_TORSO_DEPTH = 0.3f;
-static constexpr float BASE_HEAD_SIZE = 0.4f;
-
-HumanGL::HumanGL(int window_width, int window_height, const std::string& window_title)
+App::App(int window_width, int window_height, const std::string& window_title)
 	: glfw_context_{}, window_{window_width, window_height, window_title, window_hints},
 	  glew_context_{}, imgui_context_{window_}, shader_program_{},
-	  cube_{vertex_shader_position_location} {
-	prepareShaders();
+	  human_{shader_program_, vertex_shader_position_location, model_matrix_uniform} {
+	prepareShaders_();
 
 	glfwSetWindowUserPointer(window_, this);
-	glfwSetFramebufferSizeCallback(window_, resizeWindow);
+	glfwSetFramebufferSizeCallback(window_, resizeWindow_);
 
 	int fb_width, fb_height;
 	glfwGetFramebufferSize(window_, &fb_width, &fb_height);
-	resizeWindow(window_, fb_width, fb_height);
+	resizeWindow_(window_, fb_width, fb_height);
 }
 
-void HumanGL::prepareShaders() {
+void App::prepareShaders_() {
 	shader_program_.loadFromFiles(vertex_shader_path, fragment_shader_path);
 
 	model_matrix_uniform_location_ = shader_program_.getUniformLocation(model_matrix_uniform);
@@ -56,8 +49,8 @@ void HumanGL::prepareShaders() {
 	shader_program_.unuse();
 }
 
-void HumanGL::resizeWindow(GLFWwindow* window, int width, int height) {
-	HumanGL* app = static_cast<HumanGL*>(glfwGetWindowUserPointer(window));
+void App::resizeWindow_(GLFWwindow* window, int width, int height) {
+	App* app = static_cast<App*>(glfwGetWindowUserPointer(window));
 	if (!app) {
 		return;
 	}
@@ -71,7 +64,7 @@ void HumanGL::resizeWindow(GLFWwindow* window, int width, int height) {
 	app->shader_program_.unuse();
 }
 
-void HumanGL::mainLoop() {
+void App::mainLoop() {
 	glEnable(GL_CULL_FACE);
 	glCullFace(GL_BACK);
 	glFrontFace(GL_CCW);
@@ -88,8 +81,8 @@ void HumanGL::mainLoop() {
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
 
-		renderGui();
-		renderFrame();
+		renderGui_();
+		renderFrame_();
 
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -98,40 +91,16 @@ void HumanGL::mainLoop() {
 	}
 }
 
-void HumanGL::renderFrame() {
+void App::renderFrame_() {
 	glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	MatrixStack model_matrix_stack;
-
 	shader_program_.use();
-
-	{
-		auto body_frame = model_matrix_stack.push();
-		body_frame *= Quaternion::fromAxisAngle({0.0f, 1.0f, 0.0f}, Mat4::radians(rotations_.body))
-						  .toMatrix();
-
-		{
-			auto torso_frame = model_matrix_stack.push();
-			torso_frame *= Mat4::scale({BASE_TORSO_WIDTH, BASE_TORSO_HEIGHT, BASE_TORSO_DEPTH});
-			shader_program_.setUniform(model_matrix_uniform_location_, torso_frame.top());
-			cube_.draw();
-		}
-
-		{
-			auto head_frame = model_matrix_stack.push();
-			head_frame *= Mat4::translate({0.0f, BASE_TORSO_HEIGHT / 2.0f, 0.0f});
-			head_frame *= Mat4::translate({0.0f, BASE_HEAD_SIZE / 2.0f, 0.0f});
-			head_frame *= Mat4::scale({BASE_HEAD_SIZE, BASE_HEAD_SIZE, BASE_HEAD_SIZE});
-			shader_program_.setUniform(model_matrix_uniform_location_, head_frame.top());
-			cube_.draw();
-		}
-	}
-
+	human_.draw(rotations_);
 	shader_program_.unuse();
 }
 
-void HumanGL::renderGui() {
+void App::renderGui_() {
 	ImGui::Begin("Rotations");
 
 	ImGui::SliderFloat("Body Rotation", &rotations_.body, -180.0f, 180.0f);

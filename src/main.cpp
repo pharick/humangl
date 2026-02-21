@@ -1,8 +1,8 @@
-#include "HumanGL.hpp"
+#include "App.hpp"
 #include <cstdlib>
 
 int main() {
-	HumanGL app(1280, 720, "HumanGL");
+	App app(1280, 720, "HumanGL");
 	app.mainLoop();
 	return EXIT_SUCCESS;
 }

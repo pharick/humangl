@@ -20,8 +20,9 @@ set(IMGUI_SOURCES
 
 add_executable(humangl
     ${IMGUI_SOURCES}
+    src/App.cpp
     src/Cube.cpp
-    src/HumanGL.cpp
+    src/Human.cpp
     src/data_structures/MatrixStack.cpp
     src/init/GlewContext.cpp
     src/init/GlfwContext.cpp

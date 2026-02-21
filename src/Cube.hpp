@@ -21,7 +21,7 @@ private:
 	GLuint vbo_;
 	GLuint ebo_;
 
-	void cleanup();
+	void cleanup_();
 };
 
 #endif // CUBE_HPP

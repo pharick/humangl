@@ -25,19 +25,41 @@ cmake --build build
 
 **Initialization chain** (order matters for OpenGL context):
 ```
-GlfwContext → GlfwWindow → GlewContext → ShaderProgram → Cube
+GlfwContext → GlfwWindow → GlewContext → ImguiContext → ShaderProgram → Cube
 ```
 All init classes use RAII. Members in `HumanGL` are declared in this order to ensure correct initialization/destruction sequence.
 
 **Math library** (`src/math/`):
 - `Vec3`, `Mat4`, `Quaternion` — custom implementations, no GLM dependency
 - `Mat4` uses column-major order (OpenGL convention)
-- `Mat4::rotate()` takes a `Quaternion`, not Euler angles
+- Use `Quaternion::fromAxisAngle()` + `.toMatrix()` for rotations, not Euler angles
 
 **MatrixStack** (`src/data_structures/`):
 - RAII-based matrix stack for hierarchical transforms
 - `stack.push()` returns a `Frame` that auto-pops on scope exit
 - Use `frame *= Mat4::translate(...)` to accumulate transforms
+- Nested scopes create parent-child transform relationships (see `renderFrame()` for body hierarchy)
+
+**Hierarchical body rendering** (in `HumanGL::renderFrame()`):
+```cpp
+auto body_frame = stack.push();      // Root transform (whole body rotation)
+body_frame *= rotation_matrix;
+{
+    auto torso_frame = stack.push(); // Child inherits parent transform
+    torso_frame *= Mat4::scale(...);
+    // draw torso
+}
+{
+    auto head_frame = stack.push();  // Another child of body
+    head_frame *= Mat4::translate(...); // Position relative to torso
+    // draw head
+}
+```
+
+**GUI** (`libs/imgui/`):
+- Dear ImGui bundled as source, GLFW + OpenGL3 backends
+- `ImguiContext` wraps init/shutdown
+- Each frame: `NewFrame()` → build UI → `Render()` → `RenderDrawData()`
 
 **Shaders** (`shaders/`):
 - GLSL 4.0, loaded from files at runtime

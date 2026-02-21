@@ -63,14 +63,14 @@ Cube::Cube(GLuint shaderLocation) {
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
 	glVertexAttribPointer(shaderLocation, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(0);
+	glEnableVertexAttribArray(shaderLocation);
 
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	glBindVertexArray(0);
 }
 
 Cube::~Cube() {
-	cleanup();
+	cleanup_();
 }
 
 Cube::Cube(Cube&& other) noexcept {
@@ -85,7 +85,7 @@ Cube::Cube(Cube&& other) noexcept {
 
 Cube& Cube::operator=(Cube&& other) noexcept {
 	if (this != &other) {
-		cleanup();
+		cleanup_();
 
 		vao_ = other.vao_;
 		vbo_ = other.vbo_;
@@ -104,7 +104,7 @@ void Cube::draw() {
 	glBindVertexArray(0);
 }
 
-void Cube::cleanup() {
+void Cube::cleanup_() {
 	glDeleteVertexArrays(1, &vao_);
 	glDeleteBuffers(1, &vbo_);
 	glDeleteBuffers(1, &ebo_);
