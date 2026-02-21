@@ -6,6 +6,7 @@
 #include <GL/glew.h>
 
 #include "math/Mat4.hpp"
+#include "math/Vec3.hpp"
 
 class ShaderProgram {
 public:
@@ -27,6 +28,7 @@ public:
 
 	void setUniform(GLint location, const Mat4& matrix) const;
 	void setUniform(const std::string& name, const Mat4& matrix) const;
+	void setUniform(GLint location, const Vec3& vec) const;
 
 	GLuint getId() const { return program; }
 	bool isValid() const { return program != 0; }

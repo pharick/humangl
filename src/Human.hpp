@@ -45,6 +45,7 @@ private:
 	GLint model_matrix_uniform_location_ = -1;
 	GLint view_matrix_uniform_location_ = -1;
 	GLint projection_matrix_uniform_location_ = -1;
+	GLint color_uniform_location_ = -1;
 };
 
 #endif // HUMAN_HPP

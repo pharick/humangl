@@ -15,6 +15,13 @@ static constexpr float BASE_THIGH_LENGTH = 0.5f;
 static constexpr float BASE_LOWER_LEG_WIDTH = 0.18f;
 static constexpr float BASE_LOWER_LEG_LENGTH = 0.55f;
 
+static const Vec3 COLOR_TORSO{0.0f, 0.5f, 0.5f};
+static const Vec3 COLOR_HEAD{0.8f, 0.6f, 0.5f};
+static const Vec3 COLOR_UPPER_ARM{0.2f, 0.6f, 0.3f};
+static const Vec3 COLOR_FOREARM{0.8f, 0.6f, 0.5f};
+static const Vec3 COLOR_THIGH{0.2f, 0.3f, 0.6f};
+static const Vec3 COLOR_LOWER_LEG{0.8f, 0.6f, 0.5f};
+
 static constexpr const char* vertex_shader_path = "shaders/shader.vert";
 static constexpr const char* fragment_shader_path = "shaders/shader.frag";
 
@@ -23,6 +30,7 @@ static constexpr GLuint vertex_shader_position_location = 0;
 static constexpr const char* model_matrix_uniform = "modelMatrix";
 static constexpr const char* view_matrix_uniform = "viewMatrix";
 static constexpr const char* projection_matrix_uniform = "projectionMatrix";
+static constexpr const char* color_uniform = "color";
 
 Human::Human() : shader_program_{}, cube_{vertex_shader_position_location} {
 	shader_program_.loadFromFiles(vertex_shader_path, fragment_shader_path);
@@ -31,6 +39,7 @@ Human::Human() : shader_program_{}, cube_{vertex_shader_position_location} {
 	view_matrix_uniform_location_ = shader_program_.getUniformLocation(view_matrix_uniform);
 	projection_matrix_uniform_location_ =
 		shader_program_.getUniformLocation(projection_matrix_uniform);
+	color_uniform_location_ = shader_program_.getUniformLocation(color_uniform);
 
 	auto view_matrix = Mat4::translate({0.0f, 0.0f, -4.0f});
 	shader_program_.use();
@@ -70,6 +79,7 @@ void Human::drawTorso_(MatrixStack& stack, const Rotations& r) {
 		auto scaled = stack.push();
 		scaled *= Mat4::scale({BASE_TORSO_WIDTH, BASE_TORSO_HEIGHT, BASE_TORSO_DEPTH});
 		shader_program_.setUniform(model_matrix_uniform_location_, scaled.top());
+		shader_program_.setUniform(color_uniform_location_, COLOR_TORSO);
 		cube_.draw();
 	}
 	drawHead_(stack, r);
@@ -87,6 +97,7 @@ void Human::drawHead_(MatrixStack& stack, const Rotations& r) {
 		scaled *= Mat4::translate({0.0f, BASE_HEAD_SIZE / 2.0f, 0.0f});
 		scaled *= Mat4::scale({BASE_HEAD_SIZE, BASE_HEAD_SIZE, BASE_HEAD_SIZE});
 		shader_program_.setUniform(model_matrix_uniform_location_, scaled.top());
+		shader_program_.setUniform(color_uniform_location_, COLOR_HEAD);
 		cube_.draw();
 	}
 }
@@ -101,6 +112,7 @@ void Human::drawLeftUpperArm_(MatrixStack& stack, const Rotations& r) {
 		scaled *= Mat4::translate({0.0f, -BASE_UPPER_ARM_LENGTH / 2.0f, 0.0f});
 		scaled *= Mat4::scale({BASE_UPPER_ARM_WIDTH, BASE_UPPER_ARM_LENGTH, BASE_UPPER_ARM_WIDTH});
 		shader_program_.setUniform(model_matrix_uniform_location_, scaled.top());
+		shader_program_.setUniform(color_uniform_location_, COLOR_UPPER_ARM);
 		cube_.draw();
 	}
 	frame *= Mat4::translate({0.0f, -BASE_UPPER_ARM_LENGTH, 0.0f});
@@ -116,6 +128,7 @@ void Human::drawLeftForearm_(MatrixStack& stack, const Rotations& r) {
 		scaled *= Mat4::translate({0.0f, -BASE_FOREARM_LENGTH / 2.0f, 0.0f});
 		scaled *= Mat4::scale({BASE_FOREARM_WIDTH, BASE_FOREARM_LENGTH, BASE_FOREARM_WIDTH});
 		shader_program_.setUniform(model_matrix_uniform_location_, scaled.top());
+		shader_program_.setUniform(color_uniform_location_, COLOR_FOREARM);
 		cube_.draw();
 	}
 }
@@ -130,6 +143,7 @@ void Human::drawRightUpperArm_(MatrixStack& stack, const Rotations& r) {
 		scaled *= Mat4::translate({0.0f, -BASE_UPPER_ARM_LENGTH / 2.0f, 0.0f});
 		scaled *= Mat4::scale({BASE_UPPER_ARM_WIDTH, BASE_UPPER_ARM_LENGTH, BASE_UPPER_ARM_WIDTH});
 		shader_program_.setUniform(model_matrix_uniform_location_, scaled.top());
+		shader_program_.setUniform(color_uniform_location_, COLOR_UPPER_ARM);
 		cube_.draw();
 	}
 	frame *= Mat4::translate({0.0f, -BASE_UPPER_ARM_LENGTH, 0.0f});
@@ -145,6 +159,7 @@ void Human::drawRightForearm_(MatrixStack& stack, const Rotations& r) {
 		scaled *= Mat4::translate({0.0f, -BASE_FOREARM_LENGTH / 2.0f, 0.0f});
 		scaled *= Mat4::scale({BASE_FOREARM_WIDTH, BASE_FOREARM_LENGTH, BASE_FOREARM_WIDTH});
 		shader_program_.setUniform(model_matrix_uniform_location_, scaled.top());
+		shader_program_.setUniform(color_uniform_location_, COLOR_FOREARM);
 		cube_.draw();
 	}
 }
@@ -159,6 +174,7 @@ void Human::drawLeftThigh_(MatrixStack& stack, const Rotations& r) {
 		scaled *= Mat4::translate({0.0f, -BASE_THIGH_LENGTH / 2.0f, 0.0f});
 		scaled *= Mat4::scale({BASE_THIGH_WIDTH, BASE_THIGH_LENGTH, BASE_THIGH_WIDTH});
 		shader_program_.setUniform(model_matrix_uniform_location_, scaled.top());
+		shader_program_.setUniform(color_uniform_location_, COLOR_THIGH);
 		cube_.draw();
 	}
 	frame *= Mat4::translate({0.0f, -BASE_THIGH_LENGTH, 0.0f});
@@ -174,6 +190,7 @@ void Human::drawLeftLowerLeg_(MatrixStack& stack, const Rotations& r) {
 		scaled *= Mat4::translate({0.0f, -BASE_LOWER_LEG_LENGTH / 2.0f, 0.0f});
 		scaled *= Mat4::scale({BASE_LOWER_LEG_WIDTH, BASE_LOWER_LEG_LENGTH, BASE_LOWER_LEG_WIDTH});
 		shader_program_.setUniform(model_matrix_uniform_location_, scaled.top());
+		shader_program_.setUniform(color_uniform_location_, COLOR_LOWER_LEG);
 		cube_.draw();
 	}
 }
@@ -188,6 +205,7 @@ void Human::drawRightThigh_(MatrixStack& stack, const Rotations& r) {
 		scaled *= Mat4::translate({0.0f, -BASE_THIGH_LENGTH / 2.0f, 0.0f});
 		scaled *= Mat4::scale({BASE_THIGH_WIDTH, BASE_THIGH_LENGTH, BASE_THIGH_WIDTH});
 		shader_program_.setUniform(model_matrix_uniform_location_, scaled.top());
+		shader_program_.setUniform(color_uniform_location_, COLOR_THIGH);
 		cube_.draw();
 	}
 	frame *= Mat4::translate({0.0f, -BASE_THIGH_LENGTH, 0.0f});
@@ -203,6 +221,7 @@ void Human::drawRightLowerLeg_(MatrixStack& stack, const Rotations& r) {
 		scaled *= Mat4::translate({0.0f, -BASE_LOWER_LEG_LENGTH / 2.0f, 0.0f});
 		scaled *= Mat4::scale({BASE_LOWER_LEG_WIDTH, BASE_LOWER_LEG_LENGTH, BASE_LOWER_LEG_WIDTH});
 		shader_program_.setUniform(model_matrix_uniform_location_, scaled.top());
+		shader_program_.setUniform(color_uniform_location_, COLOR_LOWER_LEG);
 		cube_.draw();
 	}
 }

@@ -71,6 +71,10 @@ void ShaderProgram::setUniform(const std::string& name, const Mat4& matrix) cons
 	setUniform(location, matrix);
 }
 
+void ShaderProgram::setUniform(GLint location, const Vec3& vec) const {
+	glUniform3f(location, vec.x, vec.y, vec.z);
+}
+
 GLuint ShaderProgram::loadShader(const std::string& filename, GLenum shaderType) {
 	std::ifstream shaderFile(filename);
 	if (!shaderFile.is_open()) {
