@@ -10,8 +10,6 @@
 #include "init/GlfwWindow.hpp"
 #include "init/ImguiContext.hpp"
 
-#include "shaders/ShaderProgram.hpp"
-
 class App {
 public:
 	App(int window_width, int window_height, const std::string& window_title);
@@ -27,16 +25,9 @@ private:
 	GlewContext glew_context_;
 	ImguiContext imgui_context_;
 
-	ShaderProgram shader_program_;
-
-	GLint model_matrix_uniform_location_ = -1;
-	GLint view_matrix_uniform_location_ = -1;
-	GLint projection_matrix_uniform_location_ = -1;
-
 	Rotations rotations_;
 	Human human_;
 
-	void prepareShaders_();
 	void renderFrame_();
 	void renderGui_();
 
