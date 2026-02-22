@@ -1,46 +1,50 @@
 #ifndef HUMAN_HPP
 #define HUMAN_HPP
 
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
 #include "Cube.hpp"
 #include "data_structures/MatrixStack.hpp"
 #include "math/Vec3.hpp"
 #include "shaders/ShaderProgram.hpp"
 
-struct Rotations {
-	float body = 0.0f;
-	Vec3 torso{};
-	Vec3 head{};
-	Vec3 leftUpperArm{};
-	Vec3 leftForearm{};
-	Vec3 rightUpperArm{};
-	Vec3 rightForearm{};
-	Vec3 leftThigh{};
-	Vec3 leftLowerLeg{};
-	Vec3 rightThigh{};
-	Vec3 rightLowerLeg{};
+struct ModelNode;
+
+struct ChildJoint {
+	std::unique_ptr<ModelNode> child;
+	Vec3 jointOffsetFract;
 };
+
+struct ModelNode {
+	std::string name;
+	Vec3 baseSize;
+	Vec3 color;
+	Vec3 renderOffset;
+	Vec3 selfJointOffsetFract;
+	std::vector<ChildJoint> children;
+};
+
+using RotationMap = std::unordered_map<std::string, Vec3>;
+using ScaleMap = std::unordered_map<std::string, float>;
 
 class Human {
 public:
 	Human();
 
 	void setProjectionMatrix(const Mat4& projection_matrix);
-	void draw(const Rotations& rotations);
+	void draw(float bodyRotation = 0.0f, const RotationMap& rotations = {},
+			  const ScaleMap& scales = {});
 
 private:
-	void drawTorso_(MatrixStack& stack, const Rotations& r);
-	void drawHead_(MatrixStack& stack, const Rotations& r);
-	void drawLeftUpperArm_(MatrixStack& stack, const Rotations& r);
-	void drawLeftForearm_(MatrixStack& stack, const Rotations& r);
-	void drawRightUpperArm_(MatrixStack& stack, const Rotations& r);
-	void drawRightForearm_(MatrixStack& stack, const Rotations& r);
-	void drawLeftThigh_(MatrixStack& stack, const Rotations& r);
-	void drawLeftLowerLeg_(MatrixStack& stack, const Rotations& r);
-	void drawRightThigh_(MatrixStack& stack, const Rotations& r);
-	void drawRightLowerLeg_(MatrixStack& stack, const Rotations& r);
+	void drawNode_(MatrixStack& stack, const ModelNode& node, const RotationMap& rotations,
+				   const ScaleMap& scales);
 
 	ShaderProgram shader_program_;
 	Cube cube_;
+	std::unique_ptr<ModelNode> root_;
 
 	GLint model_matrix_uniform_location_ = -1;
 	GLint view_matrix_uniform_location_ = -1;

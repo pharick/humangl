@@ -25,8 +25,10 @@ private:
 	GlewContext glew_context_;
 	ImguiContext imgui_context_;
 
-	Rotations rotations_;
 	Human human_;
+	float bodyRotation_ = 0.0f;
+	RotationMap rotations_;
+	ScaleMap scales_;
 
 	void renderFrame_();
 	void renderGui_();
