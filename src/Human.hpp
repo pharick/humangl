@@ -13,6 +13,7 @@
 #include "math/Vec3.hpp"
 
 enum class BodyPart : std::uint8_t {
+	Body,
 	Torso,
 	Head,
 	LeftUpperArm,

@@ -81,16 +81,23 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 		.children = vectorOf(
 			ChildJoint{.child = std::move(rightLowerLeg), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
 	});
-	return std::make_unique<ModelNode>(ModelNode{
+	auto torso = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::Torso,
 		.baseSize = {0.6F, 0.8F, 0.3F},
 		.color = {0.0F, 0.5F, 0.5F},
+		.renderOffset = {0.0F, 0.5F, 0.0F},
 		.children = vectorOf(
-			ChildJoint{.child = std::move(head), .jointOffsetFract = {0.0F, 1.0F, 0.0F}},
-			ChildJoint{.child = std::move(leftUpperArm), .jointOffsetFract = {-1.0F, 1.0F, 0.0F}},
-			ChildJoint{.child = std::move(rightUpperArm), .jointOffsetFract = {1.0F, 1.0F, 0.0F}},
-			ChildJoint{.child = std::move(leftThigh), .jointOffsetFract = {-1.0F, -1.0F, 0.0F}},
-			ChildJoint{.child = std::move(rightThigh), .jointOffsetFract = {1.0F, -1.0F, 0.0F}}),
+			ChildJoint{.child = std::move(head), .jointOffsetFract = {0.0F, 2.0F, 0.0F}},
+			ChildJoint{.child = std::move(leftUpperArm), .jointOffsetFract = {-1.0F, 2.0F, 0.0F}},
+			ChildJoint{.child = std::move(rightUpperArm), .jointOffsetFract = {1.0F, 2.0F, 0.0F}}),
+	});
+	return std::make_unique<ModelNode>(ModelNode{
+		.part = BodyPart::Body,
+		.baseSize = {0.6F, 0.0F, 0.3F},
+		.children = vectorOf(
+			ChildJoint{.child = std::move(torso), .jointOffsetFract = {0.0F, 0.0F, 0.0F}},
+			ChildJoint{.child = std::move(leftThigh), .jointOffsetFract = {-1.0F, 0.0F, 0.0F}},
+			ChildJoint{.child = std::move(rightThigh), .jointOffsetFract = {1.0F, 0.0F, 0.0F}}),
 	});
 }
 

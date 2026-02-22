@@ -40,14 +40,15 @@ All init classes use RAII. Members in `App` are declared in this order to ensure
 
 **Body hierarchy** (parent → children):
 ```
-Body (Y-axis rotation)
-└── Torso
-    ├── Head (3-axis)
-    ├── Left Upper Arm (3-axis) → Left Forearm (3-axis)
-    ├── Right Upper Arm (3-axis) → Right Forearm (3-axis)
-    ├── Left Thigh (3-axis) → Left Lower Leg (3-axis)
-    └── Right Thigh (3-axis) → Right Lower Leg (3-axis)
+Body (Y-axis rotation, invisible pivot at hip level)
+├── Torso (3-axis, renders upward from hip pivot)
+│   ├── Head (3-axis)
+│   ├── Left Upper Arm (3-axis) → Left Forearm (3-axis)
+│   └── Right Upper Arm (3-axis) → Right Forearm (3-axis)
+├── Left Thigh (3-axis) → Left Lower Leg (3-axis)
+└── Right Thigh (3-axis) → Right Lower Leg (3-axis)
 ```
+Torso rotation only affects the upper body (head + arms). Legs are siblings of the torso under the Body node, so they stay planted.
 
 **Math library** (`src/math/`):
 - `Vec3`, `Mat4`, `Quaternion` — custom implementations, no GLM dependency
