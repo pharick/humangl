@@ -33,6 +33,8 @@ add_executable(humangl
     src/math/Quaternion.cpp
     src/math/Vec3.cpp
     src/shaders/ShaderProgram.cpp
+    src/animation/AnimationLoader.cpp
+    src/animation/AnimationPlayer.cpp
 )
 
 target_include_directories(humangl PRIVATE ${CMAKE_SOURCE_DIR}/src)

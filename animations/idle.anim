@@ -1,0 +1,13 @@
+# Idle breathing animation
+# All rotation values are in degrees (pitch yaw roll)
+
+duration 2.0
+
+@keyframe 0.0
+torso  0  0  0
+
+@keyframe 1.0
+torso -3  0  0
+
+@keyframe 2.0
+torso  0  0  0

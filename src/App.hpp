@@ -1,9 +1,11 @@
 #ifndef APP_HPP
 #define APP_HPP
 
+#include <optional>
 #include <string>
 
 #include "Human.hpp"
+#include "animation/AnimationPlayer.hpp"
 #include "shaders/ShaderProgram.hpp"
 
 #include "init/GlewContext.hpp"
@@ -40,9 +42,16 @@ private:
 	RotationMap rotations_;
 	ScaleMap scales_;
 
+	AnimationPlayer animation_player_;
+	std::optional<RotationMap> animated_rotations_;
+	float last_frame_time_ = 0.0F;
+	bool loop_animation_ = true;
+	int selected_animation_ = 0;
+
 	void initShader_();
 	void renderFrame_();
 	void renderGui_();
+	void renderGuiAnimation_();
 
 	static void resizeWindow_(GLFWwindow* window, int width, int height);
 };
