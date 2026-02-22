@@ -17,10 +17,10 @@ struct Quaternion {
 	static Quaternion slerp(const Quaternion& a, const Quaternion& b, float t);
 
 	Quaternion operator*(const Quaternion& other) const;
-	float length() const;
-	Quaternion normalized() const;
-	Quaternion conjugate() const;
-	Mat4 toMatrix() const;
+	[[nodiscard]] float length() const;
+	[[nodiscard]] Quaternion normalized() const;
+	[[nodiscard]] Quaternion conjugate() const;
+	[[nodiscard]] Mat4 toMatrix() const;
 };
 
 #endif

@@ -54,7 +54,7 @@ void ShaderProgram::use() const {
 	glUseProgram(program);
 }
 
-void ShaderProgram::unuse() const {
+void ShaderProgram::unuse() {
 	glUseProgram(0);
 }
 
@@ -62,7 +62,7 @@ GLint ShaderProgram::getUniformLocation(const std::string& name) const {
 	return glGetUniformLocation(program, name.c_str());
 }
 
-void ShaderProgram::setUniform(GLint location, const Mat4& matrix) const {
+void ShaderProgram::setUniform(GLint location, const Mat4& matrix) {
 	glUniformMatrix4fv(location, 1, GL_FALSE, matrix.data());
 }
 
@@ -71,7 +71,7 @@ void ShaderProgram::setUniform(const std::string& name, const Mat4& matrix) cons
 	setUniform(location, matrix);
 }
 
-void ShaderProgram::setUniform(GLint location, const Vec3& vec) const {
+void ShaderProgram::setUniform(GLint location, const Vec3& vec) {
 	glUniform3f(location, vec.x, vec.y, vec.z);
 }
 
@@ -90,10 +90,10 @@ GLuint ShaderProgram::loadShader(const std::string& filename, GLenum shaderType)
 	glShaderSource(shader, 1, &shaderStrData, nullptr);
 	glCompileShader(shader);
 
-	GLint status;
+	GLint status = 0;
 	glGetShaderiv(shader, GL_COMPILE_STATUS, &status);
 	if (status == GL_FALSE) {
-		GLint infoLogLength;
+		GLint infoLogLength = 0;
 		glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &infoLogLength);
 		std::vector<GLchar> infoLog(infoLogLength + 1);
 		glGetShaderInfoLog(shader, infoLogLength, nullptr, infoLog.data());
@@ -113,10 +113,10 @@ void ShaderProgram::linkProgram(GLuint vertexShader, GLuint fragmentShader) {
 
 	glLinkProgram(program);
 
-	GLint status;
+	GLint status = 0;
 	glGetProgramiv(program, GL_LINK_STATUS, &status);
 	if (status == GL_FALSE) {
-		GLint infoLogLength;
+		GLint infoLogLength = 0;
 		glGetProgramiv(program, GL_INFO_LOG_LENGTH, &infoLogLength);
 		std::vector<GLchar> infoLog(infoLogLength + 1);
 		glGetProgramInfoLog(program, infoLogLength, nullptr, infoLog.data());

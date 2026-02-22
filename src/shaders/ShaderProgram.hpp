@@ -22,19 +22,19 @@ public:
 	void loadFromFiles(const std::string& vertexPath, const std::string& fragmentPath);
 
 	void use() const;
-	void unuse() const;
+	static void unuse();
 
 	[[nodiscard]] GLint getUniformLocation(const std::string& name) const;
 
-	void setUniform(GLint location, const Mat4& matrix) const;
+	static void setUniform(GLint location, const Mat4& matrix);
 	void setUniform(const std::string& name, const Mat4& matrix) const;
-	void setUniform(GLint location, const Vec3& vec) const;
+	static void setUniform(GLint location, const Vec3& vec);
 
-	GLuint getId() const { return program; }
-	bool isValid() const { return program != 0; }
+	[[nodiscard]] GLuint getId() const { return program; }
+	[[nodiscard]] bool isValid() const { return program != 0; }
 
 private:
-	GLuint loadShader(const std::string& filename, GLenum shaderType);
+	static GLuint loadShader(const std::string& filename, GLenum shaderType);
 	void linkProgram(GLuint vertexShader, GLuint fragmentShader);
 
 	GLuint program = 0;

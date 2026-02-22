@@ -3,11 +3,11 @@
 // MatrixStack::Frame implementation
 
 MatrixStack::Frame::Frame(MatrixStack& stack) : stack_(stack) {
-	stack_.pushInternal();
+	stack_.pushInternal_();
 }
 
 MatrixStack::Frame::~Frame() {
-	stack_.popInternal();
+	stack_.popInternal_();
 }
 
 MatrixStack::Frame& MatrixStack::Frame::operator*=(const Mat4& m) {
@@ -24,7 +24,7 @@ const Mat4& MatrixStack::Frame::top() const {
 }
 
 MatrixStack::Frame MatrixStack::Frame::push() {
-	return Frame(stack_);
+	return {stack_};
 }
 
 // MatrixStack implementation
@@ -34,7 +34,7 @@ MatrixStack::MatrixStack() {
 }
 
 MatrixStack::Frame MatrixStack::push() {
-	return Frame(*this);
+	return {*this};
 }
 
 Mat4& MatrixStack::top() {
@@ -49,11 +49,11 @@ size_t MatrixStack::size() const {
 	return matrices_.size();
 }
 
-void MatrixStack::pushInternal() {
+void MatrixStack::pushInternal_() {
 	matrices_.push(matrices_.top());
 }
 
-void MatrixStack::popInternal() {
+void MatrixStack::popInternal_() {
 	if (matrices_.size() > 1) {
 		matrices_.pop();
 	}

@@ -14,12 +14,12 @@ public:
 	Cube(Cube&& other) noexcept;
 	Cube& operator=(Cube&& other) noexcept;
 
-	void draw();
+	void draw() const;
 
 private:
-	GLuint vao_;
-	GLuint vbo_;
-	GLuint ebo_;
+	GLuint vao_ = 0;
+	GLuint vbo_ = 0;
+	GLuint ebo_ = 0;
 
 	void cleanup_();
 };

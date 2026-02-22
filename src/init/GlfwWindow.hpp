@@ -19,10 +19,13 @@ public:
 	GlfwWindow(GlfwWindow&& other) noexcept;
 	GlfwWindow& operator=(GlfwWindow&& other) noexcept;
 
-	GLFWwindow* get() const;
+	[[nodiscard]] GLFWwindow* get() const;
 	operator GLFWwindow*() const;
 
 private:
+	static GLFWwindow* createWindow_(int width, int height, const std::string& title,
+									 std::span<const std::pair<int, int>> window_hints);
+
 	GLFWwindow* window_ = nullptr;
 };
 

@@ -9,6 +9,11 @@ class ImguiContext {
 public:
 	ImguiContext(GLFWwindow* window);
 	~ImguiContext();
+
+	ImguiContext(const ImguiContext&) = delete;
+	ImguiContext& operator=(const ImguiContext&) = delete;
+	ImguiContext(ImguiContext&&) = delete;
+	ImguiContext& operator=(ImguiContext&&) = delete;
 };
 
 #endif // IMGUI_CONTEXT_HPP

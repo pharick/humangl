@@ -10,6 +10,8 @@ public:
 
 	GlfwContext(const GlfwContext&) = delete;
 	GlfwContext& operator=(const GlfwContext&) = delete;
+	GlfwContext(GlfwContext&&) = delete;
+	GlfwContext& operator=(GlfwContext&&) = delete;
 };
 
 #endif // GLFW_CONTEXT_HPP

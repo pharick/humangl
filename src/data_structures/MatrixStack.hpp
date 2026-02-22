@@ -13,12 +13,13 @@ public:
 
 		Frame(const Frame&) = delete;
 		Frame& operator=(const Frame&) = delete;
+		Frame(Frame&&) = delete;
+		Frame& operator=(Frame&&) = delete;
 
 		Frame& operator*=(const Mat4& m);
 
 		Mat4& top();
-		const Mat4& top() const;
-
+		[[nodiscard]] const Mat4& top() const;
 		[[nodiscard]] Frame push();
 
 	private:
@@ -31,17 +32,15 @@ public:
 	MatrixStack();
 
 	[[nodiscard]] Frame push();
-
 	Mat4& top();
-	const Mat4& top() const;
-
-	size_t size() const;
+	[[nodiscard]] const Mat4& top() const;
+	[[nodiscard]] size_t size() const;
 
 private:
 	friend class Frame;
 
-	void pushInternal();
-	void popInternal();
+	void pushInternal_();
+	void popInternal_();
 
 	std::stack<Mat4> matrices_;
 };

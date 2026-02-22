@@ -35,7 +35,7 @@ public:
 	Human();
 
 	void setProjectionMatrix(const Mat4& projection_matrix);
-	void draw(float bodyRotation = 0.0f, const RotationMap& rotations = {},
+	void draw(float bodyRotation = 0.0F, const RotationMap& rotations = {},
 			  const ScaleMap& scales = {});
 
 private:

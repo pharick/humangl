@@ -14,8 +14,11 @@ class App {
 public:
 	App(int window_width, int window_height, const std::string& window_title);
 
+	~App() = default;
 	App(const App&) = delete;
 	App& operator=(const App&) = delete;
+	App(App&&) = delete;
+	App& operator=(App&&) = delete;
 
 	void mainLoop();
 
@@ -26,7 +29,7 @@ private:
 	ImguiContext imgui_context_;
 
 	Human human_;
-	float bodyRotation_ = 0.0f;
+	float body_rotation_ = 0.0F;
 	RotationMap rotations_;
 	ScaleMap scales_;
 
