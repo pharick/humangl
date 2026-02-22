@@ -1,7 +1,6 @@
 #include "Mat4.hpp"
 
 #include <cmath>
-#include <numbers>
 
 Mat4::Mat4() : m_{} {}
 
@@ -101,10 +100,3 @@ Mat4 Mat4::lookAt(const Vec3& eye, const Vec3& target, const Vec3& up) {
 	return result;
 }
 
-float Mat4::radians(float degrees) {
-	return degrees * std::numbers::pi_v<float> / 180.0F;
-}
-
-float Mat4::degrees(float radians) {
-	return radians * 180.0F / std::numbers::pi_v<float>;
-}

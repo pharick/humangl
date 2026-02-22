@@ -10,22 +10,25 @@
 
 class AnimationPlayer {
 public:
-	void loadAnimation(const std::string& path);
+	explicit AnimationPlayer(const std::string& directory);
 
-	void play(const std::string& name, bool loop);
+	void play(const std::string& name);
 	void pause();
-	void resume();
 	void stop();
-	void setLoop(bool loop);
+	void seek(float time);
 
 	[[nodiscard]] std::optional<RotationMap> update(float dt);
 
 	[[nodiscard]] bool isPlaying() const;
-	[[nodiscard]] bool isPaused() const;
 	[[nodiscard]] const std::string& currentName() const;
+	[[nodiscard]] float currentTime() const;
+	[[nodiscard]] float currentDuration() const;
 	[[nodiscard]] std::vector<std::string> animationNames() const;
 
+	void renderGui();
+
 private:
+	void loadAnimation_(const std::string& path);
 	static RotationMap interpolate_(const Animation& anim, float time);
 	static Vec3 slerpRotation_(const Vec3& degreesA, const Vec3& degreesB, float t);
 
@@ -34,7 +37,8 @@ private:
 	float currentTime_ = 0.0F;
 	bool playing_ = false;
 	bool paused_ = false;
-	bool loop_ = false;
+	float speed_ = 1.0F;
+	int selectedClip_ = 0;
 };
 
 #endif // ANIMATIONPLAYER_HPP

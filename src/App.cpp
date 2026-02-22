@@ -2,6 +2,7 @@
 
 #include "init/ImguiContext.hpp"
 #include "math/Mat4.hpp"
+#include "math/MathUtils.hpp"
 
 constexpr std::array<std::pair<int, int>, 4> window_hints = {
 	{{GLFW_CONTEXT_VERSION_MAJOR, 4},
@@ -22,7 +23,8 @@ constexpr float near = 0.1F;
 constexpr float far = 100.0F;
 
 App::App(int window_width, int window_height, const std::string& window_title)
-	: window_{window_width, window_height, window_title, window_hints}, imgui_context_{window_} {
+	: window_{window_width, window_height, window_title, window_hints}, imgui_context_{window_},
+	  last_frame_time_{static_cast<float>(glfwGetTime())} {
 	initShader_();
 
 	glfwSetWindowUserPointer(window_, this);
@@ -32,10 +34,6 @@ App::App(int window_width, int window_height, const std::string& window_title)
 	int fb_height = 0;
 	glfwGetFramebufferSize(window_, &fb_width, &fb_height);
 	resizeWindow_(window_, fb_width, fb_height);
-
-	animation_player_.loadAnimation("animations/walk.anim");
-	animation_player_.loadAnimation("animations/idle.anim");
-	last_frame_time_ = static_cast<float>(glfwGetTime());
 }
 
 void App::initShader_() {
@@ -64,7 +62,7 @@ void App::resizeWindow_(GLFWwindow* window, int width, int height) {
 		return;
 	}
 	auto aspect = static_cast<float>(width) / static_cast<float>(height);
-	auto projection_matrix = Mat4::perspective(Mat4::radians(fov), aspect, near, far);
+	auto projection_matrix = Mat4::perspective(radians(fov), aspect, near, far);
 
 	app->shader_program_.use();
 	ShaderProgram::setUniform(app->projection_matrix_uniform_location_, projection_matrix);
@@ -82,13 +80,12 @@ void App::mainLoop() {
 	glDepthRange(0.0F, 1.0F);
 
 	while (glfwWindowShouldClose(window_) == GLFW_FALSE) {
-		float now = static_cast<float>(glfwGetTime());
-		float dt = now - last_frame_time_;
-		last_frame_time_ = now;
-
 		glfwPollEvents();
 
-		animated_rotations_ = animation_player_.update(dt);
+		auto animated_rotations = animation_player_.update(advanceTime_());
+		if (animated_rotations.has_value()) {
+			rotations_ = *animated_rotations;
+		}
 
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
@@ -104,63 +101,53 @@ void App::mainLoop() {
 	}
 }
 
+float App::advanceTime_() {
+	auto now = static_cast<float>(glfwGetTime());
+	float dt = now - last_frame_time_;
+	last_frame_time_ = now;
+	return dt;
+}
+
 void App::renderFrame_() {
 	glClearColor(0.1F, 0.1F, 0.1F, 1.0F);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	shader_program_.use();
-	const RotationMap& rotations = animated_rotations_.has_value() ? *animated_rotations_ : rotations_;
-	human_.draw(body_rotation_, rotations, scales_, model_matrix_uniform_location_,
+	human_.draw(body_rotation_, rotations_, scales_, model_matrix_uniform_location_,
 				color_uniform_location_);
 	ShaderProgram::unuse();
 }
 
 void App::renderGui_() {
-	renderGuiAnimation_();
+	ImGui::Begin("Controls");
 
-	ImGui::Begin("Rotations");
+	ImGui::SliderFloat("Body Rotation", &body_rotation_, -180.0F, 180.0F);
+	ImGui::Separator();
 
-	ImGui::SliderFloat("Body", &body_rotation_, -180.0F, 180.0F);
-
-	if (animated_rotations_.has_value())
-		ImGui::BeginDisabled();
-
-	if (ImGui::TreeNode("Torso")) {
-		ImGui::SliderFloat3("Torso", &rotations_[BodyPart::Torso].x, -180.0F, 180.0F);
-		ImGui::TreePop();
+	if (ImGui::BeginTabBar("ModeTabs")) {
+		if (ImGui::BeginTabItem("Manual")) {
+			if (animation_player_.isPlaying()) {
+				animation_player_.stop();
+			}
+			renderRotationSliders_("");
+			ImGui::EndTabItem();
+		}
+		if (ImGui::BeginTabItem("Animation")) {
+			animation_player_.renderGui();
+			ImGui::Separator();
+			ImGui::BeginDisabled();
+			renderRotationSliders_("##a");
+			ImGui::EndDisabled();
+			ImGui::EndTabItem();
+		}
+		ImGui::EndTabBar();
 	}
-	if (ImGui::TreeNode("Head")) {
-		ImGui::SliderFloat3("Neck", &rotations_[BodyPart::Head].x, -90.0F, 90.0F);
-		ImGui::TreePop();
-	}
-	if (ImGui::TreeNode("Left Arm")) {
-		ImGui::SliderFloat3("Shoulder", &rotations_[BodyPart::LeftUpperArm].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3("Elbow", &rotations_[BodyPart::LeftForearm].x, -180.0F, 180.0F);
-		ImGui::TreePop();
-	}
-	if (ImGui::TreeNode("Right Arm")) {
-		ImGui::SliderFloat3("Shoulder", &rotations_[BodyPart::RightUpperArm].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3("Elbow", &rotations_[BodyPart::RightForearm].x, -180.0F, 180.0F);
-		ImGui::TreePop();
-	}
-	if (ImGui::TreeNode("Left Leg")) {
-		ImGui::SliderFloat3("Hip", &rotations_[BodyPart::LeftThigh].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3("Knee", &rotations_[BodyPart::LeftLowerLeg].x, -180.0F, 180.0F);
-		ImGui::TreePop();
-	}
-	if (ImGui::TreeNode("Right Leg")) {
-		ImGui::SliderFloat3("Hip", &rotations_[BodyPart::RightThigh].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3("Knee", &rotations_[BodyPart::RightLowerLeg].x, -180.0F, 180.0F);
-		ImGui::TreePop();
-	}
-
-	if (animated_rotations_.has_value())
-		ImGui::EndDisabled();
 
 	ImGui::End();
 
 	auto scaleRef = [this](BodyPart part) -> float& {
-		return scales_.try_emplace(part, 1.0F).first->second;
+		auto [it, _] = scales_.try_emplace(part, 1.0F);
+		return it->second;
 	};
 
 	ImGui::Begin("Scales");
@@ -177,52 +164,43 @@ void App::renderGui_() {
 	ImGui::End();
 }
 
-void App::renderGuiAnimation_() {
-	ImGui::Begin("Animation");
-
-	const auto names = animation_player_.animationNames();
-	if (!names.empty()) {
-		std::vector<const char*> items;
-		items.reserve(names.size());
-		for (const auto& n : names)
-			items.push_back(n.c_str());
-		ImGui::Combo("Clip", &selected_animation_,
-					 items.data(), static_cast<int>(items.size()));
+void App::renderRotationSliders_(const char* s) {
+	if (ImGui::TreeNodeEx(("Torso" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::SliderFloat3(("Torso" + std::string(s)).c_str(), &rotations_[BodyPart::Torso].x,
+							-180.0F, 180.0F);
+		ImGui::TreePop();
 	}
-
-	bool playing = animation_player_.isPlaying();
-	bool paused = animation_player_.isPaused();
-
-	if (ImGui::Checkbox("Loop", &loop_animation_))
-		animation_player_.setLoop(loop_animation_);
-
-	if (!playing || paused) {
-		if (ImGui::Button("Play")) {
-			if (!names.empty())
-				animation_player_.play(names[static_cast<std::size_t>(selected_animation_)],
-									   loop_animation_);
-		}
+	if (ImGui::TreeNodeEx(("Head" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::SliderFloat3(("Neck" + std::string(s)).c_str(), &rotations_[BodyPart::Head].x,
+							-90.0F, 90.0F);
+		ImGui::TreePop();
 	}
-	if (playing && !paused) {
-		if (ImGui::Button("Pause"))
-			animation_player_.pause();
-		ImGui::SameLine();
-		if (ImGui::Button("Stop"))
-			animation_player_.stop();
+	if (ImGui::TreeNodeEx(("Left Arm" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::SliderFloat3(("Shoulder##l" + std::string(s)).c_str(),
+							&rotations_[BodyPart::LeftUpperArm].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3(("Elbow##l" + std::string(s)).c_str(),
+							&rotations_[BodyPart::LeftForearm].x, -180.0F, 180.0F);
+		ImGui::TreePop();
 	}
-	if (paused) {
-		if (ImGui::Button("Resume"))
-			animation_player_.resume();
-		ImGui::SameLine();
-		if (ImGui::Button("Stop"))
-			animation_player_.stop();
+	if (ImGui::TreeNodeEx(("Right Arm" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::SliderFloat3(("Shoulder##r" + std::string(s)).c_str(),
+							&rotations_[BodyPart::RightUpperArm].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3(("Elbow##r" + std::string(s)).c_str(),
+							&rotations_[BodyPart::RightForearm].x, -180.0F, 180.0F);
+		ImGui::TreePop();
 	}
-
-	if (playing)
-		ImGui::Text("Playing: %s (%s)", animation_player_.currentName().c_str(),
-					paused ? "paused" : "running");
-	else
-		ImGui::Text("Stopped");
-
-	ImGui::End();
+	if (ImGui::TreeNodeEx(("Left Leg" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::SliderFloat3(("Hip##l" + std::string(s)).c_str(), &rotations_[BodyPart::LeftThigh].x,
+							-180.0F, 180.0F);
+		ImGui::SliderFloat3(("Knee##l" + std::string(s)).c_str(),
+							&rotations_[BodyPart::LeftLowerLeg].x, -180.0F, 180.0F);
+		ImGui::TreePop();
+	}
+	if (ImGui::TreeNodeEx(("Right Leg" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::SliderFloat3(("Hip##r" + std::string(s)).c_str(),
+							&rotations_[BodyPart::RightThigh].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3(("Knee##r" + std::string(s)).c_str(),
+							&rotations_[BodyPart::RightLowerLeg].x, -180.0F, 180.0F);
+		ImGui::TreePop();
+	}
 }

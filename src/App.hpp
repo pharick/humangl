@@ -1,7 +1,6 @@
 #ifndef APP_HPP
 #define APP_HPP
 
-#include <optional>
 #include <string>
 
 #include "Human.hpp"
@@ -42,16 +41,14 @@ private:
 	RotationMap rotations_;
 	ScaleMap scales_;
 
-	AnimationPlayer animation_player_;
-	std::optional<RotationMap> animated_rotations_;
+	AnimationPlayer animation_player_{"animations"};
 	float last_frame_time_ = 0.0F;
-	bool loop_animation_ = true;
-	int selected_animation_ = 0;
 
 	void initShader_();
+	float advanceTime_();
 	void renderFrame_();
 	void renderGui_();
-	void renderGuiAnimation_();
+	void renderRotationSliders_(const char* suffix);
 
 	static void resizeWindow_(GLFWwindow* window, int width, int height);
 };

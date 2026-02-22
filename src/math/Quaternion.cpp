@@ -1,8 +1,10 @@
 #include "Quaternion.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 #include "Mat4.hpp"
+#include "MathUtils.hpp"
 
 Quaternion::Quaternion() : w(1), x(0), y(0), z(0) {}
 
@@ -37,6 +39,11 @@ Quaternion Quaternion::fromEuler(float pitch, float yaw, float roll) {
 	q.y = cr * sp * cy + sr * cp * sy;
 	q.z = cr * cp * sy - sr * sp * cy;
 	return q;
+}
+
+Quaternion Quaternion::fromEulerDegrees(const Vec3& degrees) {
+	return fromEuler(radians(degrees.x), radians(degrees.y),
+					 radians(degrees.z));
 }
 
 Quaternion Quaternion::slerp(const Quaternion& a, const Quaternion& b, float t) {
@@ -87,6 +94,18 @@ Quaternion Quaternion::normalized() const {
 
 Quaternion Quaternion::conjugate() const {
 	return {w, -x, -y, -z};
+}
+
+Vec3 Quaternion::toEulerDegrees() const {
+	Vec3 euler = toEuler();
+	return {degrees(euler.x), degrees(euler.y), degrees(euler.z)};
+}
+
+Vec3 Quaternion::toEuler() const {
+	float pitch = std::atan2(2.0F * (w * x + y * z), 1.0F - (2.0F * (x * x + y * y)));
+	float yaw = std::asin(std::clamp(2.0F * (w * y - z * x), -1.0F, 1.0F));
+	float roll = std::atan2(2.0F * (w * z + x * y), 1.0F - (2.0F * (y * y + z * z)));
+	return {pitch, yaw, roll};
 }
 
 Mat4 Quaternion::toMatrix() const {

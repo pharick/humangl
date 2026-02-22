@@ -1,5 +1,6 @@
 #include "Human.hpp"
 
+#include "math/MathUtils.hpp"
 #include "math/Quaternion.hpp"
 #include "shaders/ShaderProgram.hpp"
 
@@ -110,7 +111,7 @@ void Human::draw(float bodyRotation, const RotationMap& rotations, const ScaleMa
 	MatrixStack stack;
 
 	auto frame = stack.push();
-	frame *= Quaternion::fromAxisAngle({0.0F, 1.0F, 0.0F}, Mat4::radians(bodyRotation)).toMatrix();
+	frame *= Quaternion::fromAxisAngle({0.0F, 1.0F, 0.0F}, radians(bodyRotation)).toMatrix();
 
 	drawNode_(stack, *root_, rotations, scales, modelMatrixLoc, colorLoc);
 }
@@ -132,13 +133,11 @@ void Human::drawNode_(MatrixStack& stack, const ModelNode& node, const RotationM
 	auto frame = stack.push();
 
 	Vec3 offset = node.selfJointOffsetFract * scaledSize * 0.5F;
-	if (offset.x != 0.0F || offset.y != 0.0F || offset.z != 0.0F) {
+	if (!offset.isZero()) {
 		frame *= Mat4::translate(offset);
 	}
 
-	frame *= Quaternion::fromEuler(Mat4::radians(rotation.x), Mat4::radians(rotation.y),
-								   Mat4::radians(rotation.z))
-				 .toMatrix();
+	frame *= Quaternion::fromEulerDegrees(rotation).toMatrix();
 
 	{
 		auto scaled = stack.push();
@@ -153,7 +152,7 @@ void Human::drawNode_(MatrixStack& stack, const ModelNode& node, const RotationM
 	for (const auto& joint : node.children) {
 		Vec3 childOffset = joint.jointOffsetFract * scaledSize * 0.5F;
 		auto childFrame = stack.push();
-		if (childOffset.x != 0.0F || childOffset.y != 0.0F || childOffset.z != 0.0F) {
+		if (!childOffset.isZero()) {
 			childFrame *= Mat4::translate(childOffset);
 		}
 		drawNode_(stack, *joint.child, rotations, scales, modelMatrixLoc, colorLoc);

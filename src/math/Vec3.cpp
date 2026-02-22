@@ -40,6 +40,10 @@ Vec3& Vec3::operator-=(const Vec3& other) {
 	return *this;
 }
 
+bool Vec3::isZero() const {
+	return x == 0.0F && y == 0.0F && z == 0.0F;
+}
+
 float Vec3::length() const {
 	return std::sqrt((x * x) + (y * y) + (z * z));
 }

@@ -2,19 +2,29 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <set>
 
+#include <imgui.h>
+
 #include "AnimationLoader.hpp"
-#include "math/Mat4.hpp"
 #include "math/Quaternion.hpp"
 
-void AnimationPlayer::loadAnimation(const std::string& path) {
+AnimationPlayer::AnimationPlayer(const std::string& directory) {
+	for (const auto& entry : std::filesystem::directory_iterator(directory)) {
+		if (entry.is_regular_file() && entry.path().extension() == ".anim") {
+			loadAnimation_(entry.path().string());
+		}
+	}
+}
+
+void AnimationPlayer::loadAnimation_(const std::string& path) {
 	Animation anim = AnimationLoader::loadFromFile(path);
 	std::string name = anim.name;
 	clips_.emplace(std::move(name), std::move(anim));
 }
 
-void AnimationPlayer::play(const std::string& name, bool loop) {
+void AnimationPlayer::play(const std::string& name) {
 	auto it = clips_.find(name);
 	if (it == clips_.end()) {
 		return;
@@ -23,19 +33,10 @@ void AnimationPlayer::play(const std::string& name, bool loop) {
 	currentTime_ = 0.0F;
 	playing_ = true;
 	paused_ = false;
-	loop_ = loop;
 }
 
 void AnimationPlayer::pause() {
-	if (playing_) {
-		paused_ = true;
-	}
-}
-
-void AnimationPlayer::resume() {
-	if (playing_) {
-		paused_ = false;
-	}
+	paused_ = true;
 }
 
 void AnimationPlayer::stop() {
@@ -45,8 +46,11 @@ void AnimationPlayer::stop() {
 	paused_ = false;
 }
 
-void AnimationPlayer::setLoop(bool loop) {
-	loop_ = loop;
+void AnimationPlayer::seek(float time) {
+	if (active_ != nullptr) {
+		currentTime_ = std::clamp(time, 0.0F, active_->duration);
+		paused_ = true;
+	}
 }
 
 std::optional<RotationMap> AnimationPlayer::update(float dt) {
@@ -55,15 +59,9 @@ std::optional<RotationMap> AnimationPlayer::update(float dt) {
 	}
 
 	if (!paused_) {
-		currentTime_ += dt;
-
+		currentTime_ += dt * speed_;
 		if (currentTime_ >= active_->duration) {
-			if (loop_) {
-				currentTime_ = std::fmod(currentTime_, active_->duration);
-			} else {
-				currentTime_ = active_->duration;
-				playing_ = false;
-			}
+			currentTime_ = std::fmod(currentTime_, active_->duration);
 		}
 	}
 
@@ -74,10 +72,6 @@ bool AnimationPlayer::isPlaying() const {
 	return playing_;
 }
 
-bool AnimationPlayer::isPaused() const {
-	return paused_;
-}
-
 const std::string& AnimationPlayer::currentName() const {
 	static const std::string empty;
 	if (active_ == nullptr) {
@@ -86,14 +80,69 @@ const std::string& AnimationPlayer::currentName() const {
 	return active_->name;
 }
 
+float AnimationPlayer::currentTime() const {
+	return currentTime_;
+}
+
+float AnimationPlayer::currentDuration() const {
+	if (active_ == nullptr) {
+		return 0.0F;
+	}
+	return active_->duration;
+}
+
 std::vector<std::string> AnimationPlayer::animationNames() const {
 	std::vector<std::string> names;
 	names.reserve(clips_.size());
 	for (const auto& [name, _] : clips_) {
 		names.push_back(name);
 	}
-	std::ranges::sort(names.begin(), names.end());
+	std::ranges::sort(names);
 	return names;
+}
+
+void AnimationPlayer::renderGui() {
+	const auto names = animationNames();
+	if (!names.empty()) {
+		std::vector<const char*> items;
+		items.reserve(names.size());
+		for (const auto& n : names) {
+			items.push_back(n.c_str());
+		}
+		if (ImGui::Combo("Clip", &selectedClip_, items.data(), static_cast<int>(items.size()))) {
+			stop();
+		}
+	}
+
+	bool playing = isPlaying();
+
+	ImGui::SliderFloat("Speed", &speed_, 0.1F, 3.0F, "%.1fx");
+
+	if (playing) {
+		float time = currentTime_;
+		float duration = currentDuration();
+		if (ImGui::SliderFloat("Time", &time, 0.0F, duration, "%.2fs")) {
+			seek(time);
+		}
+
+		if (paused_) {
+			if (ImGui::Button("Start")) {
+				paused_ = false;
+			}
+		} else {
+			if (ImGui::Button("Pause")) {
+				pause();
+			}
+		}
+		ImGui::TextUnformatted(
+			("Playing: " + currentName() + (paused_ ? " (paused)" : "")).c_str());
+	} else {
+		if (ImGui::Button("Start")) {
+			if (!names.empty()) {
+				play(names[static_cast<std::size_t>(selectedClip_)]);
+			}
+		}
+	}
 }
 
 RotationMap AnimationPlayer::interpolate_(const Animation& anim, float time) {
@@ -158,20 +207,7 @@ RotationMap AnimationPlayer::interpolate_(const Animation& anim, float time) {
 }
 
 Vec3 AnimationPlayer::slerpRotation_(const Vec3& degreesA, const Vec3& degreesB, float t) {
-	Quaternion qa = Quaternion::fromEuler(Mat4::radians(degreesA.x), Mat4::radians(degreesA.y),
-										  Mat4::radians(degreesA.z));
-	Quaternion qb = Quaternion::fromEuler(Mat4::radians(degreesB.x), Mat4::radians(degreesB.y),
-										  Mat4::radians(degreesB.z));
-
-	Quaternion qi = Quaternion::slerp(qa, qb, t);
-
-	// Extract Euler angles (ZYX convention matching fromEuler)
-	float pitch = Mat4::degrees(std::atan2(2.0F * (qi.w * qi.x + qi.y * qi.z),
-										   1.0F - (2.0F * (qi.x * qi.x + qi.y * qi.y))));
-	float yaw =
-		Mat4::degrees(std::asin(std::clamp(2.0F * (qi.w * qi.y - qi.z * qi.x), -1.0F, 1.0F)));
-	float roll = Mat4::degrees(std::atan2(2.0F * (qi.w * qi.z + qi.x * qi.y),
-										  1.0F - (2.0F * (qi.y * qi.y + qi.z * qi.z))));
-
-	return {pitch, yaw, roll};
+	Quaternion qa = Quaternion::fromEulerDegrees(degreesA);
+	Quaternion qb = Quaternion::fromEulerDegrees(degreesB);
+	return Quaternion::slerp(qa, qb, t).toEulerDegrees();
 }
