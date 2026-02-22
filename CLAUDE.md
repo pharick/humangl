@@ -29,22 +29,14 @@ GlfwContext → GlfwWindow → GlewContext → ImguiContext → ShaderProgram �
 ```
 All init classes use RAII. Members in `App` are declared in this order to ensure correct initialization/destruction sequence.
 
-**Data flow**: `App` owns a `Rotations` struct (defined in `Human.hpp`) and a `Human`. The GUI modifies `Rotations`, which is passed by const-ref to `Human::draw()` each frame. `Rotations` has a `float body` (Y-axis only) and `Vec3` fields for each joint (3-axis euler rotations). To add a new controllable joint, add a `Vec3` field to `Rotations`, a slider in `App::renderGui_()`, and use it in the corresponding `Human::draw*_()` method.
+**Data flow**: `App` owns a `RotationMap`, `ScaleMap`, and `Human`. The GUI modifies the maps, which are passed to `Human::draw()` each frame. `RotationMap` and `ScaleMap` are `unordered_map<BodyPart, Vec3/float>` keyed by a `BodyPart` enum. To add a new controllable joint, add a `BodyPart` enum value, add it to the model tree in `buildHumanModel()`, and add sliders in `App::renderGui_()`.
 
-**Human / Cube**: `Human` holds a single `Cube` instance reused for every body part — each part just uploads a different model matrix via `MatrixStack` and calls `cube_.draw()`. To add a new body part, add a `drawPartName_(MatrixStack&)` method following the pattern of `drawTorso_`/`drawHead_`.
+**Human model**: The body is a data-driven tree of `ModelNode` structs built in `buildHumanModel()`. Each node stores its `BodyPart`, `baseSize`, `color`, `renderOffset`, `selfJointOffsetFract`, and a vector of `ChildJoint` children. `Human::drawNode_()` recursively traverses this tree, applying rotations/scales from the maps and rendering each part by reusing a single `Cube` instance with different model matrices.
 
-**Math library** (`src/math/`):
-- `Vec3`, `Mat4`, `Quaternion` — custom implementations, no GLM dependency
-- `Mat4` uses column-major order (OpenGL convention), indexed `m[col][row]`
-- Rotation constructors: `Quaternion::fromAxisAngle()` (single-axis), `fromEuler(pitch, yaw, roll)` (3-axis joints), `fromSpherical()` — all convert via `.toMatrix()`
-- Body root uses `fromAxisAngle()` (Y-axis only); all joints use `fromEuler()` with 3-axis `Vec3` rotations
-- Available but unused: `Quaternion::slerp()` (for animation interpolation), `Mat4::lookAt()` (for camera)
-
-**MatrixStack** (`src/data_structures/`):
-- RAII-based matrix stack for hierarchical transforms
-- `stack.push()` returns a `Frame` that auto-pops on scope exit
-- `Frame::operator*=` post-multiplies (local transform applied after parent)
-- Nested scopes create parent-child transform relationships (see `Human::draw()` for body hierarchy)
+**Key `ModelNode` fields**:
+- `selfJointOffsetFract` — offset from parent joint to this part's pivot, as a fraction of scaled size
+- `jointOffsetFract` (in `ChildJoint`) — offset from parent's center to the child joint, as a fraction of parent's scaled size
+- `renderOffset` — offset for the rendered cube relative to the joint pivot (e.g., `{0, -0.5, 0}` to hang a limb below its pivot)
 
 **Body hierarchy** (parent → children):
 ```
@@ -56,18 +48,30 @@ Body (Y-axis rotation)
     ├── Left Thigh (3-axis) → Left Lower Leg (3-axis)
     └── Right Thigh (3-axis) → Right Lower Leg (3-axis)
 ```
-Each `draw*_` method: pushes a frame, applies joint translation + rotation, pushes a nested scaled frame for rendering, then optionally translates to the next joint and calls the child's draw method. The "translate to end of limb, then draw child" pattern chains limb segments (e.g. upper arm → forearm).
 
-**GUI** (`libs/imgui/`):
-- Dear ImGui bundled as source, GLFW + OpenGL3 backends
-- `ImguiContext` wraps init/shutdown
-- Each frame: `NewFrame()` → build UI → `Render()` → `RenderDrawData()`
+**Math library** (`src/math/`):
+- `Vec3`, `Mat4`, `Quaternion` — custom implementations, no GLM dependency
+- `Mat4` uses column-major order (OpenGL convention), indexed `m[col][row]`
+- Rotation constructors: `Quaternion::fromAxisAngle()` (single-axis), `fromEuler(pitch, yaw, roll)` (3-axis joints) — all convert via `.toMatrix()`
+- Body root uses `fromAxisAngle()` (Y-axis only); all joints use `fromEuler()`
+- Available but unused: `Quaternion::slerp()` (for animation interpolation), `Mat4::lookAt()` (for camera)
+
+**MatrixStack** (`src/data_structures/`):
+- RAII-based matrix stack for hierarchical transforms
+- `stack.push()` returns a `Frame` that auto-pops on scope exit
+- `Frame::operator*=` post-multiplies (local transform applied after parent)
+- Nested scopes create parent-child transform relationships
 
 **Shaders** (`shaders/`):
 - GLSL 4.0, loaded from files at runtime
 - Paths are relative to working directory — run from project root
-- No real lighting — fragment shader uses local-space Y position as a fake brightness gradient
-- All body parts share the same hardcoded teal color; to add per-part colors, add a `color` uniform
+- Fragment shader uses local-space Y position as a fake brightness gradient
+- Per-part color via `color` uniform (Vec3)
+
+**GUI** (`libs/imgui/`):
+- Dear ImGui bundled as source, GLFW + OpenGL3 backends
+- `ImguiContext` wraps init/shutdown
+- Two ImGui windows: "Rotations" (3-axis sliders per joint) and "Scales" (uniform scale per part)
 
 ## Code Style
 

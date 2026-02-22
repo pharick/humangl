@@ -80,50 +80,50 @@ void App::renderGui_() {
 	ImGui::SliderFloat("Body", &body_rotation_, -180.0F, 180.0F);
 
 	if (ImGui::TreeNode("Torso")) {
-		ImGui::SliderFloat3("Torso", &rotations_["torso"].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3("Torso", &rotations_[BodyPart::Torso].x, -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNode("Head")) {
-		ImGui::SliderFloat3("Neck", &rotations_["head"].x, -90.0F, 90.0F);
+		ImGui::SliderFloat3("Neck", &rotations_[BodyPart::Head].x, -90.0F, 90.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNode("Left Arm")) {
-		ImGui::SliderFloat3("Shoulder", &rotations_["leftUpperArm"].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3("Elbow", &rotations_["leftForearm"].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3("Shoulder", &rotations_[BodyPart::LeftUpperArm].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3("Elbow", &rotations_[BodyPart::LeftForearm].x, -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNode("Right Arm")) {
-		ImGui::SliderFloat3("Shoulder", &rotations_["rightUpperArm"].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3("Elbow", &rotations_["rightForearm"].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3("Shoulder", &rotations_[BodyPart::RightUpperArm].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3("Elbow", &rotations_[BodyPart::RightForearm].x, -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNode("Left Leg")) {
-		ImGui::SliderFloat3("Hip", &rotations_["leftThigh"].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3("Knee", &rotations_["leftLowerLeg"].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3("Hip", &rotations_[BodyPart::LeftThigh].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3("Knee", &rotations_[BodyPart::LeftLowerLeg].x, -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNode("Right Leg")) {
-		ImGui::SliderFloat3("Hip", &rotations_["rightThigh"].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3("Knee", &rotations_["rightLowerLeg"].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3("Hip", &rotations_[BodyPart::RightThigh].x, -180.0F, 180.0F);
+		ImGui::SliderFloat3("Knee", &rotations_[BodyPart::RightLowerLeg].x, -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 
 	ImGui::End();
 
-	auto scaleRef = [this](const std::string& name) -> float& {
-		return scales_.try_emplace(name, 1.0F).first->second;
+	auto scaleRef = [this](BodyPart part) -> float& {
+		return scales_.try_emplace(part, 1.0F).first->second;
 	};
 
 	ImGui::Begin("Scales");
-	ImGui::SliderFloat("Torso", &scaleRef("torso"), 0.1F, 3.0F);
-	ImGui::SliderFloat("Head", &scaleRef("head"), 0.1F, 3.0F);
-	ImGui::SliderFloat("Upper Arm L", &scaleRef("leftUpperArm"), 0.1F, 3.0F);
-	ImGui::SliderFloat("Upper Arm R", &scaleRef("rightUpperArm"), 0.1F, 3.0F);
-	ImGui::SliderFloat("Forearm L", &scaleRef("leftForearm"), 0.1F, 3.0F);
-	ImGui::SliderFloat("Forearm R", &scaleRef("rightForearm"), 0.1F, 3.0F);
-	ImGui::SliderFloat("Thigh L", &scaleRef("leftThigh"), 0.1F, 3.0F);
-	ImGui::SliderFloat("Thigh R", &scaleRef("rightThigh"), 0.1F, 3.0F);
-	ImGui::SliderFloat("Lower Leg L", &scaleRef("leftLowerLeg"), 0.1F, 3.0F);
-	ImGui::SliderFloat("Lower Leg R", &scaleRef("rightLowerLeg"), 0.1F, 3.0F);
+	ImGui::SliderFloat("Torso", &scaleRef(BodyPart::Torso), 0.1F, 3.0F);
+	ImGui::SliderFloat("Head", &scaleRef(BodyPart::Head), 0.1F, 3.0F);
+	ImGui::SliderFloat("Upper Arm L", &scaleRef(BodyPart::LeftUpperArm), 0.1F, 3.0F);
+	ImGui::SliderFloat("Upper Arm R", &scaleRef(BodyPart::RightUpperArm), 0.1F, 3.0F);
+	ImGui::SliderFloat("Forearm L", &scaleRef(BodyPart::LeftForearm), 0.1F, 3.0F);
+	ImGui::SliderFloat("Forearm R", &scaleRef(BodyPart::RightForearm), 0.1F, 3.0F);
+	ImGui::SliderFloat("Thigh L", &scaleRef(BodyPart::LeftThigh), 0.1F, 3.0F);
+	ImGui::SliderFloat("Thigh R", &scaleRef(BodyPart::RightThigh), 0.1F, 3.0F);
+	ImGui::SliderFloat("Lower Leg L", &scaleRef(BodyPart::LeftLowerLeg), 0.1F, 3.0F);
+	ImGui::SliderFloat("Lower Leg R", &scaleRef(BodyPart::RightLowerLeg), 0.1F, 3.0F);
 	ImGui::End();
 }

@@ -1,8 +1,8 @@
 #ifndef HUMAN_HPP
 #define HUMAN_HPP
 
+#include <cstdint>
 #include <memory>
-#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -10,6 +10,25 @@
 #include "data_structures/MatrixStack.hpp"
 #include "math/Vec3.hpp"
 #include "shaders/ShaderProgram.hpp"
+
+enum class BodyPart : std::uint8_t {
+	Torso,
+	Head,
+	LeftUpperArm,
+	RightUpperArm,
+	LeftForearm,
+	RightForearm,
+	LeftThigh,
+	RightThigh,
+	LeftLowerLeg,
+	RightLowerLeg,
+};
+
+struct BodyPartHash {
+	std::size_t operator()(BodyPart bp) const {
+		return std::hash<std::uint8_t>{}(static_cast<std::uint8_t>(bp));
+	}
+};
 
 struct ModelNode;
 
@@ -19,7 +38,7 @@ struct ChildJoint {
 };
 
 struct ModelNode {
-	std::string name;
+	BodyPart part;
 	Vec3 baseSize;
 	Vec3 color;
 	Vec3 renderOffset;
@@ -27,8 +46,8 @@ struct ModelNode {
 	std::vector<ChildJoint> children;
 };
 
-using RotationMap = std::unordered_map<std::string, Vec3>;
-using ScaleMap = std::unordered_map<std::string, float>;
+using RotationMap = std::unordered_map<BodyPart, Vec3, BodyPartHash>;
+using ScaleMap = std::unordered_map<BodyPart, float, BodyPartHash>;
 
 class Human {
 public:

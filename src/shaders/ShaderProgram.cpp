@@ -70,6 +70,14 @@ GLint ShaderProgram::getUniformLocation(const std::string& name) const {
 	return glGetUniformLocation(program_, name.c_str());
 }
 
+GLint ShaderProgram::getRequiredUniformLocation(const std::string& name) const {
+	GLint location = getUniformLocation(name);
+	if (location == -1) {
+		throw std::runtime_error(std::format("Uniform '{}' not found in shader", name));
+	}
+	return location;
+}
+
 void ShaderProgram::setUniform(GLint location, const Mat4& matrix) {
 	glUniformMatrix4fv(location, 1, GL_FALSE, matrix.data());
 }

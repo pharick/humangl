@@ -23,38 +23,38 @@ std::vector<ChildJoint> vectorOf(Joints&&... joints) {
 
 std::unique_ptr<ModelNode> buildHumanModel() {
 	auto head = std::make_unique<ModelNode>(ModelNode{
-		.name = "head",
+		.part = BodyPart::Head,
 		.baseSize = {0.4F, 0.4F, 0.4F},
 		.color = {0.8F, 0.6F, 0.5F},
 		.renderOffset = {0.0F, 0.5F, 0.0F},
 	});
 	auto leftForearm = std::make_unique<ModelNode>(ModelNode{
-		.name = "leftForearm",
+		.part = BodyPart::LeftForearm,
 		.baseSize = {0.13F, 0.5F, 0.13F},
 		.color = {0.8F, 0.6F, 0.5F},
 		.renderOffset = {0.0F, -0.5F, 0.0F},
 	});
 	auto rightForearm = std::make_unique<ModelNode>(ModelNode{
-		.name = "rightForearm",
+		.part = BodyPart::RightForearm,
 		.baseSize = {0.13F, 0.5F, 0.13F},
 		.color = {0.8F, 0.6F, 0.5F},
 		.renderOffset = {0.0F, -0.5F, 0.0F},
 	});
 	auto leftLowerLeg = std::make_unique<ModelNode>(ModelNode{
-		.name = "leftLowerLeg",
+		.part = BodyPart::LeftLowerLeg,
 		.baseSize = {0.18F, 0.55F, 0.18F},
 		.color = {0.8F, 0.6F, 0.5F},
 		.renderOffset = {0.0F, -0.5F, 0.0F},
 	});
 	auto rightLowerLeg = std::make_unique<ModelNode>(ModelNode{
-		.name = "rightLowerLeg",
+		.part = BodyPart::RightLowerLeg,
 		.baseSize = {0.18F, 0.55F, 0.18F},
 		.color = {0.8F, 0.6F, 0.5F},
 		.renderOffset = {0.0F, -0.5F, 0.0F},
 	});
 
 	auto leftUpperArm = std::make_unique<ModelNode>(ModelNode{
-		.name = "leftUpperArm",
+		.part = BodyPart::LeftUpperArm,
 		.baseSize = {0.15F, 0.4F, 0.15F},
 		.color = {0.2F, 0.6F, 0.3F},
 		.renderOffset = {0.0F, -0.5F, 0.0F},
@@ -63,7 +63,7 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 			ChildJoint{.child = std::move(leftForearm), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
 	});
 	auto rightUpperArm = std::make_unique<ModelNode>(ModelNode{
-		.name = "rightUpperArm",
+		.part = BodyPart::RightUpperArm,
 		.baseSize = {0.15F, 0.4F, 0.15F},
 		.color = {0.2F, 0.6F, 0.3F},
 		.renderOffset = {0.0F, -0.5F, 0.0F},
@@ -72,7 +72,7 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 			ChildJoint{.child = std::move(rightForearm), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
 	});
 	auto leftThigh = std::make_unique<ModelNode>(ModelNode{
-		.name = "leftThigh",
+		.part = BodyPart::LeftThigh,
 		.baseSize = {0.2F, 0.5F, 0.2F},
 		.color = {0.2F, 0.3F, 0.6F},
 		.renderOffset = {0.0F, -0.5F, 0.0F},
@@ -81,7 +81,7 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 			ChildJoint{.child = std::move(leftLowerLeg), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
 	});
 	auto rightThigh = std::make_unique<ModelNode>(ModelNode{
-		.name = "rightThigh",
+		.part = BodyPart::RightThigh,
 		.baseSize = {0.2F, 0.5F, 0.2F},
 		.color = {0.2F, 0.3F, 0.6F},
 		.renderOffset = {0.0F, -0.5F, 0.0F},
@@ -91,7 +91,7 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 	});
 
 	return std::make_unique<ModelNode>(ModelNode{
-		.name = "torso",
+		.part = BodyPart::Torso,
 		.baseSize = {0.6F, 0.8F, 0.3F},
 		.color = {0.0F, 0.5F, 0.5F},
 		.children = vectorOf(
@@ -108,11 +108,13 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 Human::Human() : cube_{vertex_shader_position_location}, root_{buildHumanModel()} {
 	shader_program_.loadFromFiles(vertex_shader_path, fragment_shader_path);
 
-	model_matrix_uniform_location_ = shader_program_.getUniformLocation(model_matrix_uniform);
-	view_matrix_uniform_location_ = shader_program_.getUniformLocation(view_matrix_uniform);
+	model_matrix_uniform_location_ =
+		shader_program_.getRequiredUniformLocation(model_matrix_uniform);
+	view_matrix_uniform_location_ =
+		shader_program_.getRequiredUniformLocation(view_matrix_uniform);
 	projection_matrix_uniform_location_ =
-		shader_program_.getUniformLocation(projection_matrix_uniform);
-	color_uniform_location_ = shader_program_.getUniformLocation(color_uniform);
+		shader_program_.getRequiredUniformLocation(projection_matrix_uniform);
+	color_uniform_location_ = shader_program_.getRequiredUniformLocation(color_uniform);
 
 	auto view_matrix = Mat4::translate({0.0F, 0.0F, -4.0F});
 	shader_program_.use();
@@ -142,10 +144,10 @@ void Human::drawNode_(MatrixStack& stack, const ModelNode& node, const RotationM
 	float scale = 1.0F;
 	Vec3 rotation;
 
-	if (auto it = scales.find(node.name); it != scales.end()) {
+	if (auto it = scales.find(node.part); it != scales.end()) {
 		scale = it->second;
 	}
-	if (auto it = rotations.find(node.name); it != rotations.end()) {
+	if (auto it = rotations.find(node.part); it != rotations.end()) {
 		rotation = it->second;
 	}
 

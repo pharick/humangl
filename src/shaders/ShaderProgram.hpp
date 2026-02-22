@@ -25,6 +25,7 @@ public:
 	static void unuse();
 
 	[[nodiscard]] GLint getUniformLocation(const std::string& name) const;
+	[[nodiscard]] GLint getRequiredUniformLocation(const std::string& name) const;
 
 	static void setUniform(GLint location, const Mat4& matrix);
 	void setUniform(const std::string& name, const Mat4& matrix) const;
