@@ -1,16 +1,9 @@
 #include "Human.hpp"
 
 #include "math/Quaternion.hpp"
+#include "shaders/ShaderProgram.hpp"
 
-static constexpr const char* vertex_shader_path = "shaders/shader.vert";
-static constexpr const char* fragment_shader_path = "shaders/shader.frag";
-
-static constexpr GLuint vertex_shader_position_location = 0;
-
-static constexpr const char* model_matrix_uniform = "modelMatrix";
-static constexpr const char* view_matrix_uniform = "viewMatrix";
-static constexpr const char* projection_matrix_uniform = "projectionMatrix";
-static constexpr const char* color_uniform = "color";
+static constexpr GLuint kVertexShaderPositionLocation = 0;
 
 namespace {
 
@@ -52,7 +45,6 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 		.color = {0.8F, 0.6F, 0.5F},
 		.renderOffset = {0.0F, -0.5F, 0.0F},
 	});
-
 	auto leftUpperArm = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::LeftUpperArm,
 		.baseSize = {0.15F, 0.4F, 0.15F},
@@ -89,7 +81,6 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 		.children = vectorOf(
 			ChildJoint{.child = std::move(rightLowerLeg), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
 	});
-
 	return std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::Torso,
 		.baseSize = {0.6F, 0.8F, 0.3F},
@@ -103,44 +94,22 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 	});
 }
 
-} // namespace
+} // anonymous namespace
 
-Human::Human() : cube_{vertex_shader_position_location}, root_{buildHumanModel()} {
-	shader_program_.loadFromFiles(vertex_shader_path, fragment_shader_path);
+Human::Human() : cube_{kVertexShaderPositionLocation}, root_{buildHumanModel()} {}
 
-	model_matrix_uniform_location_ =
-		shader_program_.getRequiredUniformLocation(model_matrix_uniform);
-	view_matrix_uniform_location_ =
-		shader_program_.getRequiredUniformLocation(view_matrix_uniform);
-	projection_matrix_uniform_location_ =
-		shader_program_.getRequiredUniformLocation(projection_matrix_uniform);
-	color_uniform_location_ = shader_program_.getRequiredUniformLocation(color_uniform);
-
-	auto view_matrix = Mat4::translate({0.0F, 0.0F, -4.0F});
-	shader_program_.use();
-	ShaderProgram::setUniform(view_matrix_uniform_location_, view_matrix);
-	ShaderProgram::unuse();
-}
-
-void Human::setProjectionMatrix(const Mat4& projection_matrix) {
-	shader_program_.use();
-	ShaderProgram::setUniform(projection_matrix_uniform_location_, projection_matrix);
-	ShaderProgram::unuse();
-}
-
-void Human::draw(float bodyRotation, const RotationMap& rotations, const ScaleMap& scales) {
+void Human::draw(float bodyRotation, const RotationMap& rotations, const ScaleMap& scales,
+				 GLint modelMatrixLoc, GLint colorLoc) {
 	MatrixStack stack;
 
 	auto frame = stack.push();
 	frame *= Quaternion::fromAxisAngle({0.0F, 1.0F, 0.0F}, Mat4::radians(bodyRotation)).toMatrix();
 
-	shader_program_.use();
-	drawNode_(stack, *root_, rotations, scales);
-	ShaderProgram::unuse();
+	drawNode_(stack, *root_, rotations, scales, modelMatrixLoc, colorLoc);
 }
 
 void Human::drawNode_(MatrixStack& stack, const ModelNode& node, const RotationMap& rotations,
-					  const ScaleMap& scales) {
+					  const ScaleMap& scales, GLint modelMatrixLoc, GLint colorLoc) {
 	float scale = 1.0F;
 	Vec3 rotation;
 
@@ -169,8 +138,8 @@ void Human::drawNode_(MatrixStack& stack, const ModelNode& node, const RotationM
 		Vec3 renderOff = node.renderOffset * scaledSize;
 		scaled *= Mat4::translate(renderOff);
 		scaled *= Mat4::scale(scaledSize);
-		ShaderProgram::setUniform(model_matrix_uniform_location_, scaled.top());
-		ShaderProgram::setUniform(color_uniform_location_, node.color);
+		ShaderProgram::setUniform(modelMatrixLoc, scaled.top());
+		ShaderProgram::setUniform(colorLoc, node.color);
 		cube_.draw();
 	}
 
@@ -180,6 +149,6 @@ void Human::drawNode_(MatrixStack& stack, const ModelNode& node, const RotationM
 		if (childOffset.x != 0.0F || childOffset.y != 0.0F || childOffset.z != 0.0F) {
 			childFrame *= Mat4::translate(childOffset);
 		}
-		drawNode_(stack, *joint.child, rotations, scales);
+		drawNode_(stack, *joint.child, rotations, scales, modelMatrixLoc, colorLoc);
 	}
 }

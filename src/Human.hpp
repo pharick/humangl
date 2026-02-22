@@ -6,10 +6,11 @@
 #include <unordered_map>
 #include <vector>
 
+#include <GL/glew.h>
+
 #include "Cube.hpp"
 #include "data_structures/MatrixStack.hpp"
 #include "math/Vec3.hpp"
-#include "shaders/ShaderProgram.hpp"
 
 enum class BodyPart : std::uint8_t {
 	Torso,
@@ -53,22 +54,15 @@ class Human {
 public:
 	Human();
 
-	void setProjectionMatrix(const Mat4& projection_matrix);
-	void draw(float bodyRotation = 0.0F, const RotationMap& rotations = {},
-			  const ScaleMap& scales = {});
+	void draw(float bodyRotation, const RotationMap& rotations, const ScaleMap& scales,
+			  GLint modelMatrixLoc, GLint colorLoc);
 
 private:
 	void drawNode_(MatrixStack& stack, const ModelNode& node, const RotationMap& rotations,
-				   const ScaleMap& scales);
+				   const ScaleMap& scales, GLint modelMatrixLoc, GLint colorLoc);
 
-	ShaderProgram shader_program_;
 	Cube cube_;
 	std::unique_ptr<ModelNode> root_;
-
-	GLint model_matrix_uniform_location_ = -1;
-	GLint view_matrix_uniform_location_ = -1;
-	GLint projection_matrix_uniform_location_ = -1;
-	GLint color_uniform_location_ = -1;
 };
 
 #endif // HUMAN_HPP

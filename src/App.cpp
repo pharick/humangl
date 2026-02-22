@@ -9,12 +9,22 @@ constexpr std::array<std::pair<int, int>, 4> window_hints = {
 	 {GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE},
 	 {GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE}}};
 
+static constexpr const char* kVertexShaderPath = "shaders/shader.vert";
+static constexpr const char* kFragmentShaderPath = "shaders/shader.frag";
+
+static constexpr const char* kModelMatrixUniform = "modelMatrix";
+static constexpr const char* kViewMatrixUniform = "viewMatrix";
+static constexpr const char* kProjectionMatrixUniform = "projectionMatrix";
+static constexpr const char* kColorUniform = "color";
+
 constexpr float fov = 45.0F;
 constexpr float near = 0.1F;
 constexpr float far = 100.0F;
 
 App::App(int window_width, int window_height, const std::string& window_title)
 	: window_{window_width, window_height, window_title, window_hints}, imgui_context_{window_} {
+	initShader_();
+
 	glfwSetWindowUserPointer(window_, this);
 	glfwSetFramebufferSizeCallback(window_, resizeWindow_);
 
@@ -22,6 +32,21 @@ App::App(int window_width, int window_height, const std::string& window_title)
 	int fb_height = 0;
 	glfwGetFramebufferSize(window_, &fb_width, &fb_height);
 	resizeWindow_(window_, fb_width, fb_height);
+}
+
+void App::initShader_() {
+	shader_program_.loadFromFiles(kVertexShaderPath, kFragmentShaderPath);
+	model_matrix_uniform_location_ =
+		shader_program_.getRequiredUniformLocation(kModelMatrixUniform);
+	view_matrix_uniform_location_ = shader_program_.getRequiredUniformLocation(kViewMatrixUniform);
+	projection_matrix_uniform_location_ =
+		shader_program_.getRequiredUniformLocation(kProjectionMatrixUniform);
+	color_uniform_location_ = shader_program_.getRequiredUniformLocation(kColorUniform);
+
+	auto view_matrix = Mat4::translate({0.0F, 0.0F, -4.0F});
+	shader_program_.use();
+	ShaderProgram::setUniform(view_matrix_uniform_location_, view_matrix);
+	ShaderProgram::unuse();
 }
 
 void App::resizeWindow_(GLFWwindow* window, int width, int height) {
@@ -37,7 +62,9 @@ void App::resizeWindow_(GLFWwindow* window, int width, int height) {
 	auto aspect = static_cast<float>(width) / static_cast<float>(height);
 	auto projection_matrix = Mat4::perspective(Mat4::radians(fov), aspect, near, far);
 
-	app->human_.setProjectionMatrix(projection_matrix);
+	app->shader_program_.use();
+	ShaderProgram::setUniform(app->projection_matrix_uniform_location_, projection_matrix);
+	ShaderProgram::unuse();
 }
 
 void App::mainLoop() {
@@ -71,7 +98,10 @@ void App::renderFrame_() {
 	glClearColor(0.1F, 0.1F, 0.1F, 1.0F);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	human_.draw(body_rotation_, rotations_, scales_);
+	shader_program_.use();
+	human_.draw(body_rotation_, rotations_, scales_, model_matrix_uniform_location_,
+				color_uniform_location_);
+	ShaderProgram::unuse();
 }
 
 void App::renderGui_() {

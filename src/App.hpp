@@ -4,6 +4,7 @@
 #include <string>
 
 #include "Human.hpp"
+#include "shaders/ShaderProgram.hpp"
 
 #include "init/GlewContext.hpp"
 #include "init/GlfwContext.hpp"
@@ -28,11 +29,18 @@ private:
 	GlewContext glew_context_;
 	ImguiContext imgui_context_;
 
+	ShaderProgram shader_program_;
+	GLint model_matrix_uniform_location_ = -1;
+	GLint view_matrix_uniform_location_ = -1;
+	GLint projection_matrix_uniform_location_ = -1;
+	GLint color_uniform_location_ = -1;
+
 	Human human_;
 	float body_rotation_ = 0.0F;
 	RotationMap rotations_;
 	ScaleMap scales_;
 
+	void initShader_();
 	void renderFrame_();
 	void renderGui_();
 
