@@ -42,8 +42,7 @@ Quaternion Quaternion::fromEuler(float pitch, float yaw, float roll) {
 }
 
 Quaternion Quaternion::fromEulerDegrees(const Vec3& degrees) {
-	return fromEuler(radians(degrees.x), radians(degrees.y),
-					 radians(degrees.z));
+	return fromEuler(radians(degrees.x), radians(degrees.y), radians(degrees.z));
 }
 
 Quaternion Quaternion::slerp(const Quaternion& a, const Quaternion& b, float t) {
