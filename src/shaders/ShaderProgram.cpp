@@ -7,39 +7,39 @@
 #include <vector>
 
 ShaderProgram::~ShaderProgram() {
-	if (program != 0) {
-		glDeleteProgram(program);
+	if (program_ != 0) {
+		glDeleteProgram(program_);
 	}
 }
 
-ShaderProgram::ShaderProgram(ShaderProgram&& other) noexcept : program(other.program) {
-	other.program = 0;
+ShaderProgram::ShaderProgram(ShaderProgram&& other) noexcept : program_(other.program_) {
+	other.program_ = 0;
 }
 
 ShaderProgram& ShaderProgram::operator=(ShaderProgram&& other) noexcept {
 	if (this != &other) {
-		if (program != 0) {
-			glDeleteProgram(program);
+		if (program_ != 0) {
+			glDeleteProgram(program_);
 		}
-		program = other.program;
-		other.program = 0;
+		program_ = other.program_;
+		other.program_ = 0;
 	}
 	return *this;
 }
 
 void ShaderProgram::loadFromFiles(const std::string& vertexPath, const std::string& fragmentPath) {
-	GLuint vertexShader = loadShader(vertexPath, GL_VERTEX_SHADER);
+	GLuint vertexShader = loadShader_(vertexPath, GL_VERTEX_SHADER);
 
 	GLuint fragmentShader = 0;
 	try {
-		fragmentShader = loadShader(fragmentPath, GL_FRAGMENT_SHADER);
+		fragmentShader = loadShader_(fragmentPath, GL_FRAGMENT_SHADER);
 	} catch (...) {
 		glDeleteShader(vertexShader);
 		throw;
 	}
 
 	try {
-		linkProgram(vertexShader, fragmentShader);
+		linkProgram_(vertexShader, fragmentShader);
 	} catch (...) {
 		glDeleteShader(vertexShader);
 		glDeleteShader(fragmentShader);
@@ -51,15 +51,23 @@ void ShaderProgram::loadFromFiles(const std::string& vertexPath, const std::stri
 }
 
 void ShaderProgram::use() const {
-	glUseProgram(program);
+	glUseProgram(program_);
 }
 
 void ShaderProgram::unuse() {
 	glUseProgram(0);
 }
 
+GLuint ShaderProgram::getId() const {
+	return program_;
+}
+
+bool ShaderProgram::isValid() const {
+	return program_ != 0;
+}
+
 GLint ShaderProgram::getUniformLocation(const std::string& name) const {
-	return glGetUniformLocation(program, name.c_str());
+	return glGetUniformLocation(program_, name.c_str());
 }
 
 void ShaderProgram::setUniform(GLint location, const Mat4& matrix) {
@@ -75,7 +83,7 @@ void ShaderProgram::setUniform(GLint location, const Vec3& vec) {
 	glUniform3f(location, vec.x, vec.y, vec.z);
 }
 
-GLuint ShaderProgram::loadShader(const std::string& filename, GLenum shaderType) {
+GLuint ShaderProgram::loadShader_(const std::string& filename, GLenum shaderType) {
 	std::ifstream shaderFile(filename);
 	if (!shaderFile.is_open()) {
 		throw std::runtime_error(std::format("Failed to open shader file: {}", filename));
@@ -106,26 +114,29 @@ GLuint ShaderProgram::loadShader(const std::string& filename, GLenum shaderType)
 	return shader;
 }
 
-void ShaderProgram::linkProgram(GLuint vertexShader, GLuint fragmentShader) {
-	program = glCreateProgram();
-	glAttachShader(program, vertexShader);
-	glAttachShader(program, fragmentShader);
+void ShaderProgram::linkProgram_(GLuint vertexShader, GLuint fragmentShader) {
+	if (program_ != 0) {
+		glDeleteProgram(program_);
+	}
+	program_ = glCreateProgram();
+	glAttachShader(program_, vertexShader);
+	glAttachShader(program_, fragmentShader);
 
-	glLinkProgram(program);
+	glLinkProgram(program_);
 
 	GLint status = 0;
-	glGetProgramiv(program, GL_LINK_STATUS, &status);
+	glGetProgramiv(program_, GL_LINK_STATUS, &status);
 	if (status == GL_FALSE) {
 		GLint infoLogLength = 0;
-		glGetProgramiv(program, GL_INFO_LOG_LENGTH, &infoLogLength);
+		glGetProgramiv(program_, GL_INFO_LOG_LENGTH, &infoLogLength);
 		std::vector<GLchar> infoLog(infoLogLength + 1);
-		glGetProgramInfoLog(program, infoLogLength, nullptr, infoLog.data());
+		glGetProgramInfoLog(program_, infoLogLength, nullptr, infoLog.data());
 		std::string errorMsg = std::format("Shader link failure: {}", infoLog.data());
-		glDeleteProgram(program);
-		program = 0;
+		glDeleteProgram(program_);
+		program_ = 0;
 		throw std::runtime_error(errorMsg);
 	}
 
-	glDetachShader(program, vertexShader);
-	glDetachShader(program, fragmentShader);
+	glDetachShader(program_, vertexShader);
+	glDetachShader(program_, fragmentShader);
 }

@@ -1,5 +1,7 @@
 #include "GlfwWindow.hpp"
 
+#include <stdexcept>
+
 GLFWwindow* GlfwWindow::createWindow_(int width, int height, const std::string& title,
 									  std::span<const std::pair<int, int>> window_hints) {
 	for (const auto& [key, value] : window_hints) {

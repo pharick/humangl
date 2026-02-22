@@ -30,14 +30,14 @@ public:
 	void setUniform(const std::string& name, const Mat4& matrix) const;
 	static void setUniform(GLint location, const Vec3& vec);
 
-	[[nodiscard]] GLuint getId() const { return program; }
-	[[nodiscard]] bool isValid() const { return program != 0; }
+	[[nodiscard]] GLuint getId() const;
+	[[nodiscard]] bool isValid() const;
 
 private:
-	static GLuint loadShader(const std::string& filename, GLenum shaderType);
-	void linkProgram(GLuint vertexShader, GLuint fragmentShader);
+	static GLuint loadShader_(const std::string& filename, GLenum shaderType);
+	void linkProgram_(GLuint vertexShader, GLuint fragmentShader);
 
-	GLuint program = 0;
+	GLuint program_ = 0;
 };
 
 #endif

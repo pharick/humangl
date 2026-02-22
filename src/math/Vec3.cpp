@@ -46,7 +46,7 @@ float Vec3::length() const {
 
 Vec3 Vec3::normalized() const {
 	float len = length();
-	if (len == 0) {
+	if (len < 1e-6F) {
 		return {};
 	}
 	return {x / len, y / len, z / len};

@@ -5,7 +5,7 @@
 
 class Cube {
 public:
-	Cube(GLuint shaderLocation);
+	explicit Cube(GLuint shaderLocation);
 	~Cube();
 
 	Cube(const Cube&) = delete;

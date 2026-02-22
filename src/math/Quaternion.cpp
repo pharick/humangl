@@ -9,9 +9,10 @@ Quaternion::Quaternion() : w(1), x(0), y(0), z(0) {}
 Quaternion::Quaternion(float w, float x, float y, float z) : w(w), x(x), y(y), z(z) {}
 
 Quaternion Quaternion::fromAxisAngle(const Vec3& axis, float angle) {
+	Vec3 n = axis.normalized();
 	float halfAngle = angle / 2.0F;
 	float s = std::sin(halfAngle);
-	return {std::cos(halfAngle), axis.x * s, axis.y * s, axis.z * s};
+	return {std::cos(halfAngle), n.x * s, n.y * s, n.z * s};
 }
 
 Quaternion Quaternion::fromSpherical(float theta, float phi, float angle) {
@@ -78,7 +79,7 @@ float Quaternion::length() const {
 
 Quaternion Quaternion::normalized() const {
 	float len = length();
-	if (len == 0) {
+	if (len < 1e-6F) {
 		return {};
 	}
 	return {w / len, x / len, y / len, z / len};

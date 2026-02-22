@@ -7,7 +7,7 @@
 
 class ImguiContext {
 public:
-	ImguiContext(GLFWwindow* window);
+	explicit ImguiContext(GLFWwindow* window);
 	~ImguiContext();
 
 	ImguiContext(const ImguiContext&) = delete;

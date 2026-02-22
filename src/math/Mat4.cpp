@@ -3,7 +3,7 @@
 #include <cmath>
 #include <numbers>
 
-Mat4::Mat4() : m{} {}
+Mat4::Mat4() : m_{} {}
 
 Mat4 Mat4::identity() {
 	Mat4 result;
@@ -27,23 +27,23 @@ Mat4 Mat4::operator*(const Mat4& other) const {
 }
 
 const float* Mat4::data() const {
-	return m.at(0).data();
+	return m_.at(0).data();
 }
 
 std::array<float, 4>& Mat4::operator[](std::size_t col) {
-	return m.at(col);
+	return m_.at(col);
 }
 
 const std::array<float, 4>& Mat4::operator[](std::size_t col) const {
-	return m.at(col);
+	return m_.at(col);
 }
 
 std::array<float, 4>& Mat4::at(std::size_t col) {
-	return m.at(col);
+	return m_.at(col);
 }
 
 const std::array<float, 4>& Mat4::at(std::size_t col) const {
-	return m.at(col);
+	return m_.at(col);
 }
 
 Mat4 Mat4::translate(const Vec3& v) {

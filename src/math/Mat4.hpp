@@ -34,7 +34,7 @@ public:
 private:
 	// Column-major order (OpenGL convention)
 	// m[col][row]
-	std::array<std::array<float, 4>, 4> m;
+	std::array<std::array<float, 4>, 4> m_;
 };
 
 #endif

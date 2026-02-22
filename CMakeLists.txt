@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(humangl)
 
 set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(glfw3 3.4 REQUIRED)
 find_package(GLEW REQUIRED)
@@ -10,7 +11,6 @@ find_package(GLEW REQUIRED)
 set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/libs/imgui)
 set(IMGUI_SOURCES
     ${IMGUI_DIR}/imgui.cpp
-    ${IMGUI_DIR}/imgui_demo.cpp
     ${IMGUI_DIR}/imgui_draw.cpp
     ${IMGUI_DIR}/imgui_tables.cpp
     ${IMGUI_DIR}/imgui_widgets.cpp
