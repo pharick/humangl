@@ -1,29 +1,50 @@
-# Idle breathing animation
-# All rotation values are in degrees (pitch yaw roll)
-# x(pitch) = forward/back, y(yaw) = twist, z(roll) = left/right
+# Idle animation - relaxed breathing with subtle arm sway
+# Calm standing pose with gentle breathing motion
+# positive pitch = back (from screen), negative = forward
 
 duration 3.0
 
+# Standing relaxed
 @keyframe 0.0
-torso            0  0  0
-head             0  0  0
-left_upper_arm   3  0  0
-right_upper_arm  3  0  0
-left_forearm    -5  0  0
-right_forearm   -5  0  0
+torso             0  0  0
+head              0  0  0
+left_upper_arm   -5  0  0
+left_forearm     -5  0  0
+right_upper_arm  -5  0  0
+right_forearm    -5  0  0
 
+# Breathe in - slight chest lift, arms drift
+@keyframe 0.75
+torso            -2  0  0
+head              1  0  0
+left_upper_arm   -2  0  -3
+left_forearm     -5  0  0
+right_upper_arm  -2  0   3
+right_forearm    -5  0  0
+
+# Mid cycle - arms swing forward slightly
 @keyframe 1.5
-torso           -3  0  0
-head             2  2  0
-left_upper_arm   5  0  0
-right_upper_arm  5  0  0
-left_forearm    -8  0  0
-right_forearm   -8  0  0
+torso             0  0  0
+head              0  1  0
+left_upper_arm   -8  0   2
+left_forearm     -7  0  0
+right_upper_arm  -8  0  -2
+right_forearm    -7  0  0
 
+# Breathe out - arms drift back
+@keyframe 2.25
+torso            -1  0  0
+head              0 -1  0
+left_upper_arm   -3  0  -2
+left_forearm     -5  0  0
+right_upper_arm  -3  0   2
+right_forearm    -5  0  0
+
+# Return to start
 @keyframe 3.0
-torso            0  0  0
-head             0  0  0
-left_upper_arm   3  0  0
-right_upper_arm  3  0  0
-left_forearm    -5  0  0
-right_forearm   -5  0  0
+torso             0  0  0
+head              0  0  0
+left_upper_arm   -5  0  0
+left_forearm     -5  0  0
+right_upper_arm  -5  0  0
+right_forearm    -5  0  0

@@ -1,93 +1,109 @@
-# Jump animation - vertical
-# All rotation values are in degrees (pitch yaw roll)
-# x(pitch): positive = from screen, negative = towards screen
+# Jump animation - vertical jump with arm swing
+# Phases: crouch preparation, launch, airborne, landing, recovery
+# positive pitch = back (from screen), negative = forward
 
 duration 1.4
 
-# Anticipation - crouch down
+# Starting pose - standing neutral
 @keyframe 0.0
-left_thigh      -15  0  0
-right_thigh     -15  0  0
-left_lower_leg   35  0  0
-right_lower_leg  35  0  0
-left_upper_arm   10  0  0
-right_upper_arm  10  0  0
-left_forearm      5  0  0
-right_forearm     5  0  0
+torso        0  0  0
+head         0  0  0
+left_upper_arm   0  0  0
+left_forearm     0  0  0
+right_upper_arm  0  0  0
+right_forearm    0  0  0
+left_thigh       0  0  0
+left_lower_leg   0  0  0
+right_thigh      0  0  0
+right_lower_leg  0  0  0
 
-# Deep crouch
-@keyframe 0.25
-left_thigh      -20  0  0
-right_thigh     -20  0  0
-left_lower_leg   40  0  0
-right_lower_leg  40  0  0
-left_upper_arm   15  0  0
-right_upper_arm  15  0  0
-left_forearm     10  0  0
-right_forearm    10  0  0
+# Crouch preparation - bend knees, swing arms forward
+@keyframe 0.21
+torso        15  0  0
+head        -10  0  0
+left_upper_arm   40  0  0
+left_forearm     30  0  0
+right_upper_arm  40  0  0
+right_forearm    30  0  0
+left_thigh      -35  0  0
+left_lower_leg   50  0  0
+right_thigh     -35  0  0
+right_lower_leg  50  0  0
 
-# Launch - legs extend
-@keyframe 0.4
-left_thigh        0  0  0
-right_thigh       0  0  0
-left_lower_leg    0  0  0
-right_lower_leg   0  0  0
-left_upper_arm   20  0  0
-right_upper_arm  20  0  0
-left_forearm      5  0  0
-right_forearm     5  0  0
+# Launch - push off, swing arms back and up
+@keyframe 0.35
+torso        -5  0  0
+head          5  0  0
+left_upper_arm  -60  0  0
+left_forearm    -20  0  0
+right_upper_arm -60  0  0
+right_forearm   -20  0  0
+left_thigh       15  0  0
+left_lower_leg    5  0  0
+right_thigh      15  0  0
+right_lower_leg   5  0  0
 
-# Airborne - knees tuck
-@keyframe 0.6
-left_thigh      -25  0  0
-right_thigh     -25  0  0
-left_lower_leg   30  0  0
-right_lower_leg  30  0  0
-left_upper_arm  -10  0  0
-right_upper_arm -10  0  0
-left_forearm     -5  0  0
-right_forearm    -5  0  0
-
-# Peak
-@keyframe 0.75
-left_thigh      -25  0  0
-right_thigh     -25  0  0
+# Airborne peak - arms high overhead
+@keyframe 0.63
+torso         0  0  0
+head         10  0  0
+left_upper_arm -140  0  0
+left_forearm    -20  0  0
+right_upper_arm -140  0  0
+right_forearm   -20  0  0
+left_thigh       20  0  0
 left_lower_leg   25  0  0
+right_thigh      20  0  0
 right_lower_leg  25  0  0
+
+# Descending - prepare for landing
+@keyframe 0.84
+torso         5  0  0
+head          0  0  0
+left_upper_arm  -80  0  0
+left_forearm    -10  0  0
+right_upper_arm -80  0  0
+right_forearm   -10  0  0
+left_thigh       10  0  0
+left_lower_leg   15  0  0
+right_thigh      10  0  0
+right_lower_leg  15  0  0
+
+# Landing impact - deep knee bend to absorb, arms forward for balance
+@keyframe 0.98
+torso        20  0  0
+head        -15  0  0
+left_upper_arm  -30  0  0
+left_forearm    -20  0  0
+right_upper_arm -30  0  0
+right_forearm   -20  0  0
+left_thigh      -45  0  0
+left_lower_leg   60  0  0
+right_thigh     -45  0  0
+right_lower_leg  60  0  0
+
+# Recovery - straightening up
+@keyframe 1.19
+torso         8  0  0
+head         -5  0  0
 left_upper_arm  -10  0  0
+left_forearm    -10  0  0
 right_upper_arm -10  0  0
-left_forearm     -5  0  0
-right_forearm    -5  0  0
+right_forearm   -10  0  0
+left_thigh      -15  0  0
+left_lower_leg   25  0  0
+right_thigh     -15  0  0
+right_lower_leg  25  0  0
 
-# Legs extend for landing
-@keyframe 0.95
-left_thigh       -5  0  0
-right_thigh      -5  0  0
-left_lower_leg   10  0  0
-right_lower_leg  10  0  0
-left_upper_arm    5  0  0
-right_upper_arm   5  0  0
-left_forearm      0  0  0
-right_forearm     0  0  0
-
-# Landing - absorb
-@keyframe 1.1
-left_thigh      -20  0  0
-right_thigh     -20  0  0
-left_lower_leg   40  0  0
-right_lower_leg  40  0  0
-left_upper_arm   15  0  0
-right_upper_arm  15  0  0
-left_forearm     10  0  0
-right_forearm    10  0  0
-
-# Recovery
+# Return to standing
 @keyframe 1.4
-left_thigh        0  0  0
-right_thigh       0  0  0
-left_lower_leg    0  0  0
-right_lower_leg   0  0  0
+torso         0  0  0
+head          0  0  0
 left_upper_arm    0  0  0
-right_upper_arm   0  0  0
 left_forearm      0  0  0
+right_upper_arm   0  0  0
 right_forearm     0  0  0
+left_thigh        0  0  0
+left_lower_leg    0  0  0
+right_thigh       0  0  0
+right_lower_leg   0  0  0
