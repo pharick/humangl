@@ -1,0 +1,135 @@
+# Disco dancing animation
+# Funky moves with arm points and hip sway
+# positive pitch = back, negative = forward
+
+duration 2.4
+
+# Starting pose - weight on right, left arm up pointing
+@keyframe 0.0
+torso             0  10  0
+head              0  15  0
+left_upper_arm -150   0  0
+left_forearm    -30   0  0
+right_upper_arm  10   0  20
+right_forearm   -15   0  0
+left_thigh       -5   0  0
+left_lower_leg   10   0  0
+right_thigh       5   0  0
+right_lower_leg   0   0  0
+
+# Point right arm up, left arm down, shift weight
+@keyframe 0.3
+torso             0 -10  0
+head              0 -15  0
+left_upper_arm   10   0 -20
+left_forearm    -15   0  0
+right_upper_arm -150   0  0
+right_forearm   -30   0  0
+left_thigh        5   0  0
+left_lower_leg    0   0  0
+right_thigh      -5   0  0
+right_lower_leg  10   0  0
+
+# Left arm up again, lean left
+@keyframe 0.6
+torso             0  10   5
+head              0  15   0
+left_upper_arm -150   0   0
+left_forearm    -30   0   0
+right_upper_arm  10   0  20
+right_forearm   -15   0   0
+left_thigh       -5   0   0
+left_lower_leg   10   0   0
+right_thigh       5   0   0
+right_lower_leg   0   0   0
+
+# Right arm up, lean right
+@keyframe 0.9
+torso             0 -10  -5
+head              0 -15   0
+left_upper_arm   10   0 -20
+left_forearm    -15   0   0
+right_upper_arm -150   0   0
+right_forearm   -30   0   0
+left_thigh        5   0   0
+left_lower_leg    0   0   0
+right_thigh      -5   0   0
+right_lower_leg  10   0   0
+
+# Both arms out to sides, squat bounce
+@keyframe 1.2
+torso             5   0   0
+head              0   0   0
+left_upper_arm  -20   0 -70
+left_forearm    -40   0   0
+right_upper_arm -20   0  70
+right_forearm   -40   0   0
+left_thigh      -20   0   0
+left_lower_leg   30   0   0
+right_thigh     -20   0   0
+right_lower_leg  30   0   0
+
+# Stand up from squat, arms still out
+@keyframe 1.4
+torso            -3   0   0
+head              5   0   0
+left_upper_arm  -20   0 -70
+left_forearm    -40   0   0
+right_upper_arm -20   0  70
+right_forearm   -40   0   0
+left_thigh        0   0   0
+left_lower_leg    0   0   0
+right_thigh       0   0   0
+right_lower_leg   0   0   0
+
+# Left point across body
+@keyframe 1.65
+torso             0  20   0
+head              0  20   0
+left_upper_arm  -60   0  40
+left_forearm    -20   0   0
+right_upper_arm  15   0  20
+right_forearm   -10   0   0
+left_thigh       -5   0   0
+left_lower_leg   10   0   0
+right_thigh       5   0   0
+right_lower_leg   0   0   0
+
+# Right point across body
+@keyframe 1.9
+torso             0 -20   0
+head              0 -20   0
+left_upper_arm   15   0 -20
+left_forearm    -10   0   0
+right_upper_arm -60   0 -40
+right_forearm   -20   0   0
+left_thigh        5   0   0
+left_lower_leg    0   0   0
+right_thigh      -5   0   0
+right_lower_leg  10   0   0
+
+# Wind up back to start pose
+@keyframe 2.15
+torso             0   5   0
+head              0  10   0
+left_upper_arm -100   0  0
+left_forearm    -25   0  0
+right_upper_arm  10   0  15
+right_forearm   -10   0  0
+left_thigh       -3   0  0
+left_lower_leg    5   0  0
+right_thigh       3   0  0
+right_lower_leg   0   0  0
+
+# Back to start for loop
+@keyframe 2.4
+torso             0  10  0
+head              0  15  0
+left_upper_arm -150   0  0
+left_forearm    -30   0  0
+right_upper_arm  10   0  20
+right_forearm   -15   0  0
+left_thigh       -5   0  0
+left_lower_leg   10   0  0
+right_thigh       5   0  0
+right_lower_leg   0   0  0
