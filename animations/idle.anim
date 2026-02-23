@@ -1,13 +1,29 @@
 # Idle breathing animation
 # All rotation values are in degrees (pitch yaw roll)
+# x(pitch) = forward/back, y(yaw) = twist, z(roll) = left/right
 
-duration 2.0
+duration 3.0
 
 @keyframe 0.0
-torso  0  0  0
+torso            0  0  0
+head             0  0  0
+left_upper_arm   3  0  0
+right_upper_arm  3  0  0
+left_forearm    -5  0  0
+right_forearm   -5  0  0
 
-@keyframe 1.0
-torso -3  0  0
+@keyframe 1.5
+torso           -3  0  0
+head             2  2  0
+left_upper_arm   5  0  0
+right_upper_arm  5  0  0
+left_forearm    -8  0  0
+right_forearm   -8  0  0
 
-@keyframe 2.0
-torso  0  0  0
+@keyframe 3.0
+torso            0  0  0
+head             0  0  0
+left_upper_arm   3  0  0
+right_upper_arm  3  0  0
+left_forearm    -5  0  0
+right_forearm   -5  0  0

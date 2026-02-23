@@ -58,7 +58,7 @@ Animation AnimationLoader::loadFromFile(const std::string& path) {
 			float r = 0.0F;
 			ss >> p >> y >> r;
 			BodyPart bp = bodyPartFromString(token);
-			current->rotations[bp] = {p, y, r};
+			current->rotations[bp] = Quaternion::fromEulerDegrees({p, y, r});
 		}
 	}
 

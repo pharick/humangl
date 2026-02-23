@@ -1,0 +1,93 @@
+# Jump animation - vertical
+# All rotation values are in degrees (pitch yaw roll)
+# x(pitch): positive = from screen, negative = towards screen
+
+duration 1.4
+
+# Anticipation - crouch down
+@keyframe 0.0
+left_thigh      -15  0  0
+right_thigh     -15  0  0
+left_lower_leg   35  0  0
+right_lower_leg  35  0  0
+left_upper_arm   10  0  0
+right_upper_arm  10  0  0
+left_forearm      5  0  0
+right_forearm     5  0  0
+
+# Deep crouch
+@keyframe 0.25
+left_thigh      -20  0  0
+right_thigh     -20  0  0
+left_lower_leg   40  0  0
+right_lower_leg  40  0  0
+left_upper_arm   15  0  0
+right_upper_arm  15  0  0
+left_forearm     10  0  0
+right_forearm    10  0  0
+
+# Launch - legs extend
+@keyframe 0.4
+left_thigh        0  0  0
+right_thigh       0  0  0
+left_lower_leg    0  0  0
+right_lower_leg   0  0  0
+left_upper_arm   20  0  0
+right_upper_arm  20  0  0
+left_forearm      5  0  0
+right_forearm     5  0  0
+
+# Airborne - knees tuck
+@keyframe 0.6
+left_thigh      -25  0  0
+right_thigh     -25  0  0
+left_lower_leg   30  0  0
+right_lower_leg  30  0  0
+left_upper_arm  -10  0  0
+right_upper_arm -10  0  0
+left_forearm     -5  0  0
+right_forearm    -5  0  0
+
+# Peak
+@keyframe 0.75
+left_thigh      -25  0  0
+right_thigh     -25  0  0
+left_lower_leg   25  0  0
+right_lower_leg  25  0  0
+left_upper_arm  -10  0  0
+right_upper_arm -10  0  0
+left_forearm     -5  0  0
+right_forearm    -5  0  0
+
+# Legs extend for landing
+@keyframe 0.95
+left_thigh       -5  0  0
+right_thigh      -5  0  0
+left_lower_leg   10  0  0
+right_lower_leg  10  0  0
+left_upper_arm    5  0  0
+right_upper_arm   5  0  0
+left_forearm      0  0  0
+right_forearm     0  0  0
+
+# Landing - absorb
+@keyframe 1.1
+left_thigh      -20  0  0
+right_thigh     -20  0  0
+left_lower_leg   40  0  0
+right_lower_leg  40  0  0
+left_upper_arm   15  0  0
+right_upper_arm  15  0  0
+left_forearm     10  0  0
+right_forearm    10  0  0
+
+# Recovery
+@keyframe 1.4
+left_thigh        0  0  0
+right_thigh       0  0  0
+left_lower_leg    0  0  0
+right_lower_leg   0  0  0
+left_upper_arm    0  0  0
+right_upper_arm   0  0  0
+left_forearm      0  0  0
+right_forearm     0  0  0

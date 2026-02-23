@@ -34,10 +34,10 @@ Quaternion Quaternion::fromEuler(float pitch, float yaw, float roll) {
 	float sr = std::sin(roll * 0.5F);
 
 	Quaternion q;
-	q.w = cr * cp * cy + sr * sp * sy;
-	q.x = sr * cp * cy - cr * sp * sy;
-	q.y = cr * sp * cy + sr * cp * sy;
-	q.z = cr * cp * sy - sr * sp * cy;
+	q.w = cp * cy * cr + sp * sy * sr;
+	q.x = sp * cy * cr - cp * sy * sr;
+	q.y = cp * sy * cr + sp * cy * sr;
+	q.z = cp * cy * sr - sp * sy * cr;
 	return q;
 }
 
@@ -101,9 +101,18 @@ Vec3 Quaternion::toEulerDegrees() const {
 }
 
 Vec3 Quaternion::toEuler() const {
-	float pitch = std::atan2(2.0F * (w * x + y * z), 1.0F - (2.0F * (x * x + y * y)));
-	float yaw = std::asin(std::clamp(2.0F * (w * y - z * x), -1.0F, 1.0F));
-	float roll = std::atan2(2.0F * (w * z + x * y), 1.0F - (2.0F * (y * y + z * z)));
+	// ZYX intrinsic: pitch=X, yaw=Y, roll=Z (matches fromEuler)
+	float sinp = 2.0F * (w * x + y * z);
+	float cosp = 1.0F - (2.0F * (x * x + y * y));
+	float pitch = std::atan2(sinp, cosp);
+
+	float siny = 2.0F * (w * y - z * x);
+	float yaw = std::asin(std::clamp(siny, -1.0F, 1.0F));
+
+	float sinr = 2.0F * (w * z + x * y);
+	float cosr = 1.0F - (2.0F * (y * y + z * z));
+	float roll = std::atan2(sinr, cosr);
+
 	return {pitch, yaw, roll};
 }
 

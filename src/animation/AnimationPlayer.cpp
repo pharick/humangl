@@ -194,20 +194,18 @@ RotationMap AnimationPlayer::interpolate_(const Animation& anim, float time) {
 
 	// Interpolate each joint
 	RotationMap result;
-	Vec3 zero;
+	const Quaternion identity;
 	for (BodyPart bp : joints) {
 		auto itA = before.rotations.find(bp);
 		auto itB = after.rotations.find(bp);
-		const Vec3& a = (itA != before.rotations.end()) ? itA->second : zero;
-		const Vec3& b = (itB != after.rotations.end()) ? itB->second : zero;
+		const Quaternion& a = (itA != before.rotations.end()) ? itA->second : identity;
+		const Quaternion& b = (itB != after.rotations.end()) ? itB->second : identity;
 		result[bp] = slerpRotation_(a, b, t);
 	}
 
 	return result;
 }
 
-Vec3 AnimationPlayer::slerpRotation_(const Vec3& degreesA, const Vec3& degreesB, float t) {
-	Quaternion qa = Quaternion::fromEulerDegrees(degreesA);
-	Quaternion qb = Quaternion::fromEulerDegrees(degreesB);
-	return Quaternion::slerp(qa, qb, t).toEulerDegrees();
+Quaternion AnimationPlayer::slerpRotation_(const Quaternion& a, const Quaternion& b, float t) {
+	return Quaternion::slerp(a, b, t);
 }

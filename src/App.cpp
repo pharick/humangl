@@ -165,42 +165,45 @@ void App::renderGui_() {
 }
 
 void App::renderRotationSliders_(const char* s) {
+	auto rotSlider = [this](const char* label, BodyPart part, float minV, float maxV) {
+		Vec3 euler = rotations_[part].toEulerDegrees();
+		if (ImGui::SliderFloat3(label, &euler.x, minV, maxV)) {
+			rotations_[part] = Quaternion::fromEulerDegrees(euler);
+		}
+	};
+
 	if (ImGui::TreeNodeEx(("Torso" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
-		ImGui::SliderFloat3(("Torso" + std::string(s)).c_str(), &rotations_[BodyPart::Torso].x,
-							-180.0F, 180.0F);
+		rotSlider(("Torso" + std::string(s)).c_str(), BodyPart::Torso, -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNodeEx(("Head" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
-		ImGui::SliderFloat3(("Neck" + std::string(s)).c_str(), &rotations_[BodyPart::Head].x,
-							-90.0F, 90.0F);
+		rotSlider(("Neck" + std::string(s)).c_str(), BodyPart::Head, -90.0F, 90.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNodeEx(("Left Arm" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
-		ImGui::SliderFloat3(("Shoulder##l" + std::string(s)).c_str(),
-							&rotations_[BodyPart::LeftUpperArm].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3(("Elbow##l" + std::string(s)).c_str(),
-							&rotations_[BodyPart::LeftForearm].x, -180.0F, 180.0F);
+		rotSlider(("Shoulder##l" + std::string(s)).c_str(), BodyPart::LeftUpperArm,
+				  -180.0F, 180.0F);
+		rotSlider(("Elbow##l" + std::string(s)).c_str(), BodyPart::LeftForearm,
+				  -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNodeEx(("Right Arm" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
-		ImGui::SliderFloat3(("Shoulder##r" + std::string(s)).c_str(),
-							&rotations_[BodyPart::RightUpperArm].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3(("Elbow##r" + std::string(s)).c_str(),
-							&rotations_[BodyPart::RightForearm].x, -180.0F, 180.0F);
+		rotSlider(("Shoulder##r" + std::string(s)).c_str(), BodyPart::RightUpperArm,
+				  -180.0F, 180.0F);
+		rotSlider(("Elbow##r" + std::string(s)).c_str(), BodyPart::RightForearm,
+				  -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNodeEx(("Left Leg" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
-		ImGui::SliderFloat3(("Hip##l" + std::string(s)).c_str(), &rotations_[BodyPart::LeftThigh].x,
-							-180.0F, 180.0F);
-		ImGui::SliderFloat3(("Knee##l" + std::string(s)).c_str(),
-							&rotations_[BodyPart::LeftLowerLeg].x, -180.0F, 180.0F);
+		rotSlider(("Hip##l" + std::string(s)).c_str(), BodyPart::LeftThigh, -180.0F, 180.0F);
+		rotSlider(("Knee##l" + std::string(s)).c_str(), BodyPart::LeftLowerLeg,
+				  -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNodeEx(("Right Leg" + std::string(s)).c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
-		ImGui::SliderFloat3(("Hip##r" + std::string(s)).c_str(),
-							&rotations_[BodyPart::RightThigh].x, -180.0F, 180.0F);
-		ImGui::SliderFloat3(("Knee##r" + std::string(s)).c_str(),
-							&rotations_[BodyPart::RightLowerLeg].x, -180.0F, 180.0F);
+		rotSlider(("Hip##r" + std::string(s)).c_str(), BodyPart::RightThigh, -180.0F, 180.0F);
+		rotSlider(("Knee##r" + std::string(s)).c_str(), BodyPart::RightLowerLeg,
+				  -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 }

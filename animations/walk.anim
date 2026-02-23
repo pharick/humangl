@@ -1,44 +1,58 @@
 # Walk cycle animation
 # All rotation values are in degrees (pitch yaw roll)
+# x(pitch): positive = from screen, negative = towards screen
+# y(yaw) = twist, z(roll) = left/right
 
 duration 0.8
 
+# Right foot contact - left leg forward, right leg back
 @keyframe 0.0
-left_thigh       30  0  0
-right_thigh     -30  0  0
-left_lower_leg    0  0  0
-right_lower_leg -30  0  0
-left_upper_arm  -20  0  0
-right_upper_arm  20  0  0
-left_forearm    -10  0  0
-right_forearm   -30  0  0
-
-@keyframe 0.2
-left_thigh        0  0  0
-right_thigh       0  0  0
-left_lower_leg  -30  0  0
-right_lower_leg   0  0  0
-left_upper_arm    0  0  0
-right_upper_arm   0  0  0
-left_forearm    -30  0  0
-right_forearm   -10  0  0
-
-@keyframe 0.4
-left_thigh      -30  0  0
-right_thigh      30  0  0
-left_lower_leg  -30  0  0
-right_lower_leg   0  0  0
+torso            -2  0  0
+head              2  0  0
+left_thigh      -20  0  0
+right_thigh      20  0  0
+left_lower_leg    5  0  0
+right_lower_leg  30  0  0
 left_upper_arm   20  0  0
 right_upper_arm -20  0  0
-left_forearm    -30  0  0
-right_forearm   -10  0  0
+left_forearm    -10  0  0
+right_forearm   -25  0  0
 
-@keyframe 0.6
-left_thigh        0  0  0
+# Passing - right leg swings through
+@keyframe 0.2
+torso            -1  0 -1
+head              1  0  0
+left_thigh        5  0  0
 right_thigh       0  0  0
-left_lower_leg    0  0  0
-right_lower_leg -30  0  0
+left_lower_leg    5  0  0
+right_lower_leg  35  0  0
 left_upper_arm    0  0  0
 right_upper_arm   0  0  0
 left_forearm    -10  0  0
-right_forearm   -30  0  0
+right_forearm   -20  0  0
+
+# Left foot contact - right leg forward, left leg back
+@keyframe 0.4
+torso            -2  0  0
+head              2  0  0
+left_thigh       20  0  0
+right_thigh     -20  0  0
+left_lower_leg   30  0  0
+right_lower_leg   5  0  0
+left_upper_arm  -20  0  0
+right_upper_arm  20  0  0
+left_forearm    -25  0  0
+right_forearm   -10  0  0
+
+# Passing - left leg swings through
+@keyframe 0.6
+torso            -1  0  1
+head              1  0  0
+left_thigh        0  0  0
+right_thigh       5  0  0
+left_lower_leg   35  0  0
+right_lower_leg   5  0  0
+left_upper_arm    0  0  0
+right_upper_arm   0  0  0
+left_forearm    -20  0  0
+right_forearm   -10  0  0

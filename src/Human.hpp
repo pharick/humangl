@@ -12,6 +12,7 @@
 
 #include "Cube.hpp"
 #include "data_structures/MatrixStack.hpp"
+#include "math/Quaternion.hpp"
 #include "math/Vec3.hpp"
 
 enum class BodyPart : std::uint8_t {
@@ -71,7 +72,7 @@ struct ModelNode {
 	std::vector<ChildJoint> children;
 };
 
-using RotationMap = std::unordered_map<BodyPart, Vec3, BodyPartHash>;
+using RotationMap = std::unordered_map<BodyPart, Quaternion, BodyPartHash>;
 using ScaleMap = std::unordered_map<BodyPart, float, BodyPartHash>;
 
 class Human {

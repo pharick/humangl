@@ -119,7 +119,7 @@ void Human::draw(float bodyRotation, const RotationMap& rotations, const ScaleMa
 void Human::drawNode_(MatrixStack& stack, const ModelNode& node, const RotationMap& rotations,
 					  const ScaleMap& scales, GLint modelMatrixLoc, GLint colorLoc) {
 	float scale = 1.0F;
-	Vec3 rotation;
+	Quaternion rotation;
 
 	if (auto it = scales.find(node.part); it != scales.end()) {
 		scale = it->second;
@@ -137,7 +137,7 @@ void Human::drawNode_(MatrixStack& stack, const ModelNode& node, const RotationM
 		frame *= Mat4::translate(offset);
 	}
 
-	frame *= Quaternion::fromEulerDegrees(rotation).toMatrix();
+	frame *= rotation.toMatrix();
 
 	{
 		auto scaled = stack.push();
