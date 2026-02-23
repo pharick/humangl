@@ -200,12 +200,8 @@ RotationMap AnimationPlayer::interpolate_(const Animation& anim, float time) {
 		auto itB = after.rotations.find(bp);
 		const Quaternion& a = (itA != before.rotations.end()) ? itA->second : identity;
 		const Quaternion& b = (itB != after.rotations.end()) ? itB->second : identity;
-		result[bp] = slerpRotation_(a, b, t);
+		result[bp] = Quaternion::slerp(a, b, t);
 	}
 
 	return result;
-}
-
-Quaternion AnimationPlayer::slerpRotation_(const Quaternion& a, const Quaternion& b, float t) {
-	return Quaternion::slerp(a, b, t);
 }

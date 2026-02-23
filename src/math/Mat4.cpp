@@ -99,4 +99,3 @@ Mat4 Mat4::lookAt(const Vec3& eye, const Vec3& target, const Vec3& up) {
 
 	return result;
 }
-

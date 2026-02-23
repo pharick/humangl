@@ -30,7 +30,6 @@ public:
 private:
 	void loadAnimation_(const std::string& path);
 	static RotationMap interpolate_(const Animation& anim, float time);
-	static Quaternion slerpRotation_(const Quaternion& a, const Quaternion& b, float t);
 
 	std::unordered_map<std::string, Animation> clips_;
 	const Animation* active_ = nullptr;

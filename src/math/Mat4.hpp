@@ -28,7 +28,6 @@ public:
 	static Mat4 perspective(float fovRadians, float aspect, float near, float far);
 	static Mat4 lookAt(const Vec3& eye, const Vec3& target, const Vec3& up);
 
-
 private:
 	// Column-major order (OpenGL convention)
 	// m[col][row]
