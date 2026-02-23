@@ -106,11 +106,12 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 
 Human::Human() : cube_{kVertexShaderPositionLocation}, root_{buildHumanModel()} {}
 
-void Human::draw(float bodyRotation, const RotationMap& rotations, const ScaleMap& scales,
-				 GLint modelMatrixLoc, GLint colorLoc) {
+void Human::draw(const Vec3& position, float bodyRotation, const RotationMap& rotations,
+				 const ScaleMap& scales, GLint modelMatrixLoc, GLint colorLoc) {
 	MatrixStack stack;
 
 	auto frame = stack.push();
+	frame *= Mat4::translate(position);
 	frame *= Quaternion::fromAxisAngle({0.0F, 1.0F, 0.0F}, radians(bodyRotation)).toMatrix();
 
 	drawNode_(stack, *root_, rotations, scales, modelMatrixLoc, colorLoc);

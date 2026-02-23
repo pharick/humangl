@@ -38,6 +38,7 @@ private:
 
 	Human human_;
 	float body_rotation_ = 0.0F;
+	Vec3 body_position_;
 	RotationMap rotations_;
 	ScaleMap scales_;
 

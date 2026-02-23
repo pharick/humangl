@@ -79,8 +79,8 @@ class Human {
 public:
 	Human();
 
-	void draw(float bodyRotation, const RotationMap& rotations, const ScaleMap& scales,
-			  GLint modelMatrixLoc, GLint colorLoc);
+	void draw(const Vec3& position, float bodyRotation, const RotationMap& rotations,
+			  const ScaleMap& scales, GLint modelMatrixLoc, GLint colorLoc);
 
 private:
 	void drawNode_(MatrixStack& stack, const ModelNode& node, const RotationMap& rotations,

@@ -113,7 +113,7 @@ void App::renderFrame_() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	shader_program_.use();
-	human_.draw(body_rotation_, rotations_, scales_, model_matrix_uniform_location_,
+	human_.draw(body_position_, body_rotation_, rotations_, scales_, model_matrix_uniform_location_,
 				color_uniform_location_);
 	ShaderProgram::unuse();
 }
@@ -121,6 +121,7 @@ void App::renderFrame_() {
 void App::renderGui_() {
 	ImGui::Begin("Controls");
 
+	ImGui::SliderFloat3("Position", &body_position_.x, -5.0F, 5.0F);
 	ImGui::SliderFloat("Body Rotation", &body_rotation_, -180.0F, 180.0F);
 	ImGui::Separator();
 
