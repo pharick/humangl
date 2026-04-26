@@ -119,15 +119,9 @@ void Human::draw(const Vec3& position, float bodyRotation, const RotationMap& ro
 
 void Human::drawNode_(MatrixStack& stack, const ModelNode& node, const RotationMap& rotations,
 					  const ScaleMap& scales, GLint modelMatrixLoc, GLint colorLoc) {
-	float scale = 1.0F;
-	Quaternion rotation;
-
-	if (auto it = scales.find(node.part); it != scales.end()) {
-		scale = it->second;
-	}
-	if (auto it = rotations.find(node.part); it != rotations.end()) {
-		rotation = it->second;
-	}
+	auto idx = bodyPartIndex(node.part);
+	float scale = scales.at(idx);
+	Quaternion rotation = rotations.at(idx).value_or(Quaternion{});
 
 	Vec3 scaledSize = node.baseSize * scale;
 

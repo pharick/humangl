@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
-#include <set>
 
 #include <imgui.h>
 
@@ -183,24 +182,15 @@ RotationMap AnimationPlayer::interpolate_(const Animation& anim, float time) {
 	}
 	t = std::clamp(t, 0.0F, 1.0F);
 
-	// Collect all joints present in either keyframe
-	std::set<BodyPart> joints;
-	for (const auto& [bp, _] : before.rotations) {
-		joints.insert(bp);
-	}
-	for (const auto& [bp, _] : after.rotations) {
-		joints.insert(bp);
-	}
-
-	// Interpolate each joint
 	RotationMap result;
 	const Quaternion identity;
-	for (BodyPart bp : joints) {
-		auto itA = before.rotations.find(bp);
-		auto itB = after.rotations.find(bp);
-		const Quaternion& a = (itA != before.rotations.end()) ? itA->second : identity;
-		const Quaternion& b = (itB != after.rotations.end()) ? itB->second : identity;
-		result[bp] = Quaternion::slerp(a, b, t);
+	for (std::size_t i = 0; i < kBodyPartCount; ++i) {
+		const auto& a = before.rotations.at(i);
+		const auto& b = after.rotations.at(i);
+		if (!a.has_value() && !b.has_value()) {
+			continue;
+		}
+		result.at(i) = Quaternion::slerp(a.value_or(identity), b.value_or(identity), t);
 	}
 
 	return result;

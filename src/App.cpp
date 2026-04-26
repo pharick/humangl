@@ -147,8 +147,7 @@ void App::renderGui_() {
 	ImGui::End();
 
 	auto scaleRef = [this](BodyPart part) -> float& {
-		auto [it, _] = scales_.try_emplace(part, 1.0F);
-		return it->second;
+		return scales_.at(bodyPartIndex(part));
 	};
 
 	ImGui::Begin("Scales");
@@ -167,9 +166,10 @@ void App::renderGui_() {
 
 void App::renderRotationSliders_(const char* s) {
 	auto rotSlider = [this](const char* label, BodyPart part, float minV, float maxV) {
-		Vec3 euler = rotations_[part].toEulerDegrees();
+		auto& slot = rotations_.at(bodyPartIndex(part));
+		Vec3 euler = slot.value_or(Quaternion{}).toEulerDegrees();
 		if (ImGui::SliderFloat3(label, &euler.x, minV, maxV)) {
-			rotations_[part] = Quaternion::fromEulerDegrees(euler);
+			slot = Quaternion::fromEulerDegrees(euler);
 		}
 	};
 

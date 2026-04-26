@@ -1,8 +1,10 @@
 #ifndef HUMAN_HPP
 #define HUMAN_HPP
 
+#include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -27,7 +29,14 @@ enum class BodyPart : std::uint8_t {
 	RightThigh,
 	LeftLowerLeg,
 	RightLowerLeg,
+	Count_,
 };
+
+inline constexpr std::size_t kBodyPartCount = static_cast<std::size_t>(BodyPart::Count_);
+
+constexpr std::size_t bodyPartIndex(BodyPart bp) {
+	return static_cast<std::size_t>(bp);
+}
 
 inline BodyPart bodyPartFromString(const std::string& s) {
 	static const std::unordered_map<std::string, BodyPart> map = {
@@ -50,12 +59,6 @@ inline BodyPart bodyPartFromString(const std::string& s) {
 	return it->second;
 }
 
-struct BodyPartHash {
-	std::size_t operator()(BodyPart bp) const {
-		return std::hash<std::uint8_t>{}(static_cast<std::uint8_t>(bp));
-	}
-};
-
 struct ModelNode;
 
 struct ChildJoint {
@@ -72,8 +75,8 @@ struct ModelNode {
 	std::vector<ChildJoint> children;
 };
 
-using RotationMap = std::unordered_map<BodyPart, Quaternion, BodyPartHash>;
-using ScaleMap = std::unordered_map<BodyPart, float, BodyPartHash>;
+using RotationMap = std::array<std::optional<Quaternion>, kBodyPartCount>;
+using ScaleMap = std::array<float, kBodyPartCount>;
 
 class Human {
 public:

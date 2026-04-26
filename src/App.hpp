@@ -40,7 +40,11 @@ private:
 	float body_rotation_ = 0.0F;
 	Vec3 body_position_;
 	RotationMap rotations_;
-	ScaleMap scales_;
+	ScaleMap scales_ = [] {
+		ScaleMap s;
+		s.fill(1.0F);
+		return s;
+	}();
 
 	AnimationPlayer animation_player_{"animations"};
 	float last_frame_time_ = 0.0F;
