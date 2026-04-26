@@ -5,9 +5,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
-#include <stdexcept>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 #include <GL/glew.h>
@@ -38,26 +36,7 @@ constexpr std::size_t bodyPartIndex(BodyPart bp) {
 	return static_cast<std::size_t>(bp);
 }
 
-inline BodyPart bodyPartFromString(const std::string& s) {
-	static const std::unordered_map<std::string, BodyPart> map = {
-		{"body", BodyPart::Body},
-		{"torso", BodyPart::Torso},
-		{"head", BodyPart::Head},
-		{"left_upper_arm", BodyPart::LeftUpperArm},
-		{"right_upper_arm", BodyPart::RightUpperArm},
-		{"left_forearm", BodyPart::LeftForearm},
-		{"right_forearm", BodyPart::RightForearm},
-		{"left_thigh", BodyPart::LeftThigh},
-		{"right_thigh", BodyPart::RightThigh},
-		{"left_lower_leg", BodyPart::LeftLowerLeg},
-		{"right_lower_leg", BodyPart::RightLowerLeg},
-	};
-	auto it = map.find(s);
-	if (it == map.end()) {
-		throw std::runtime_error("Unknown body part: " + s);
-	}
-	return it->second;
-}
+BodyPart bodyPartFromString(const std::string& s);
 
 struct ModelNode;
 
