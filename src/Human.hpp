@@ -66,11 +66,15 @@ struct ChildJoint {
 	Vec3 jointOffsetFract;
 };
 
+struct RenderInfo {
+	Vec3 color;
+	Vec3 renderOffset;
+};
+
 struct ModelNode {
 	BodyPart part;
 	Vec3 baseSize;
-	Vec3 color;
-	Vec3 renderOffset;
+	std::optional<RenderInfo> render;
 	Vec3 selfJointOffsetFract;
 	std::vector<ChildJoint> children;
 };

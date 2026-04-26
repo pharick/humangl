@@ -19,38 +19,32 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 	auto head = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::Head,
 		.baseSize = {0.4F, 0.4F, 0.4F},
-		.color = {0.8F, 0.6F, 0.5F},
-		.renderOffset = {0.0F, 0.5F, 0.0F},
+		.render = RenderInfo{.color = {0.8F, 0.6F, 0.5F}, .renderOffset = {0.0F, 0.5F, 0.0F}},
 	});
 	auto leftForearm = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::LeftForearm,
 		.baseSize = {0.13F, 0.5F, 0.13F},
-		.color = {0.8F, 0.6F, 0.5F},
-		.renderOffset = {0.0F, -0.5F, 0.0F},
+		.render = RenderInfo{.color = {0.8F, 0.6F, 0.5F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 	});
 	auto rightForearm = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::RightForearm,
 		.baseSize = {0.13F, 0.5F, 0.13F},
-		.color = {0.8F, 0.6F, 0.5F},
-		.renderOffset = {0.0F, -0.5F, 0.0F},
+		.render = RenderInfo{.color = {0.8F, 0.6F, 0.5F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 	});
 	auto leftLowerLeg = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::LeftLowerLeg,
 		.baseSize = {0.18F, 0.55F, 0.18F},
-		.color = {0.8F, 0.6F, 0.5F},
-		.renderOffset = {0.0F, -0.5F, 0.0F},
+		.render = RenderInfo{.color = {0.8F, 0.6F, 0.5F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 	});
 	auto rightLowerLeg = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::RightLowerLeg,
 		.baseSize = {0.18F, 0.55F, 0.18F},
-		.color = {0.8F, 0.6F, 0.5F},
-		.renderOffset = {0.0F, -0.5F, 0.0F},
+		.render = RenderInfo{.color = {0.8F, 0.6F, 0.5F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 	});
 	auto leftUpperArm = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::LeftUpperArm,
 		.baseSize = {0.15F, 0.4F, 0.15F},
-		.color = {0.2F, 0.6F, 0.3F},
-		.renderOffset = {0.0F, -0.5F, 0.0F},
+		.render = RenderInfo{.color = {0.2F, 0.6F, 0.3F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 		.selfJointOffsetFract = {-1.0F, 0.0F, 0.0F},
 		.children = vectorOf(
 			ChildJoint{.child = std::move(leftForearm), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
@@ -58,8 +52,7 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 	auto rightUpperArm = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::RightUpperArm,
 		.baseSize = {0.15F, 0.4F, 0.15F},
-		.color = {0.2F, 0.6F, 0.3F},
-		.renderOffset = {0.0F, -0.5F, 0.0F},
+		.render = RenderInfo{.color = {0.2F, 0.6F, 0.3F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 		.selfJointOffsetFract = {1.0F, 0.0F, 0.0F},
 		.children = vectorOf(
 			ChildJoint{.child = std::move(rightForearm), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
@@ -67,8 +60,7 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 	auto leftThigh = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::LeftThigh,
 		.baseSize = {0.2F, 0.5F, 0.2F},
-		.color = {0.2F, 0.3F, 0.6F},
-		.renderOffset = {0.0F, -0.5F, 0.0F},
+		.render = RenderInfo{.color = {0.2F, 0.3F, 0.6F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 		.selfJointOffsetFract = {1.0F, 0.0F, 0.0F},
 		.children = vectorOf(
 			ChildJoint{.child = std::move(leftLowerLeg), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
@@ -76,8 +68,7 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 	auto rightThigh = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::RightThigh,
 		.baseSize = {0.2F, 0.5F, 0.2F},
-		.color = {0.2F, 0.3F, 0.6F},
-		.renderOffset = {0.0F, -0.5F, 0.0F},
+		.render = RenderInfo{.color = {0.2F, 0.3F, 0.6F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 		.selfJointOffsetFract = {-1.0F, 0.0F, 0.0F},
 		.children = vectorOf(
 			ChildJoint{.child = std::move(rightLowerLeg), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
@@ -85,8 +76,7 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 	auto torso = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::Torso,
 		.baseSize = {0.6F, 0.8F, 0.3F},
-		.color = {0.0F, 0.5F, 0.5F},
-		.renderOffset = {0.0F, 0.5F, 0.0F},
+		.render = RenderInfo{.color = {0.0F, 0.5F, 0.5F}, .renderOffset = {0.0F, 0.5F, 0.0F}},
 		.children = vectorOf(
 			ChildJoint{.child = std::move(head), .jointOffsetFract = {0.0F, 2.0F, 0.0F}},
 			ChildJoint{.child = std::move(leftUpperArm), .jointOffsetFract = {-1.0F, 2.0F, 0.0F}},
@@ -134,13 +124,13 @@ void Human::drawNode_(MatrixStack& stack, const ModelNode& node, const RotationM
 
 	frame *= rotation.toMatrix();
 
-	{
+	if (node.render.has_value()) {
 		auto scaled = stack.push();
-		Vec3 renderOff = node.renderOffset * scaledSize;
+		Vec3 renderOff = node.render->renderOffset * scaledSize;
 		scaled *= Mat4::translate(renderOff);
 		scaled *= Mat4::scale(scaledSize);
 		ShaderProgram::setUniform(modelMatrixLoc, scaled.top());
-		ShaderProgram::setUniform(colorLoc, node.color);
+		ShaderProgram::setUniform(colorLoc, node.render->color);
 		cube_.draw();
 	}
 
