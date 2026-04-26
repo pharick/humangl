@@ -53,7 +53,7 @@ private:
 	float advanceTime_();
 	void renderFrame_();
 	void renderGui_();
-	void renderRotationSliders_(const char* suffix);
+	void renderRotationSliders_(const char* idScope);
 
 	static void resizeWindow_(GLFWwindow* window, int width, int height);
 };
