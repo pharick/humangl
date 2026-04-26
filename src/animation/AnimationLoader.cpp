@@ -1,20 +1,10 @@
 #include "AnimationLoader.hpp"
 
 #include <algorithm>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
-
-std::string AnimationLoader::nameFromPath_(const std::string& path) {
-	auto slash = path.find_last_of('/');
-	std::size_t nameStart = (slash == std::string::npos) ? 0 : slash + 1;
-	std::string name = path.substr(nameStart);
-	auto dot = name.find_last_of('.');
-	if (dot != std::string::npos) {
-		name = name.substr(0, dot);
-	}
-	return name;
-}
 
 Animation AnimationLoader::loadFromFile(const std::string& path) {
 	std::ifstream file(path);
@@ -25,7 +15,7 @@ Animation AnimationLoader::loadFromFile(const std::string& path) {
 	Animation anim;
 	Keyframe* current = nullptr;
 
-	anim.name = nameFromPath_(path);
+	anim.name = std::filesystem::path(path).stem().string();
 
 	std::string line;
 	while (std::getline(file, line)) {
