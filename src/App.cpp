@@ -1,5 +1,7 @@
 #include "App.hpp"
 
+#include <cmath>
+
 #include "init/ImguiContext.hpp"
 #include "math/Mat4.hpp"
 #include "math/MathUtils.hpp"
@@ -108,8 +110,22 @@ float App::advanceTime_() {
 	return dt;
 }
 
+Vec3 App::backgroundColor_() const {
+	if (!animation_player_.isPlaying() || animation_player_.currentName() != "disco") {
+		return {0.1F, 0.1F, 0.1F};
+	}
+
+	float t = animation_player_.currentTime();
+	return {
+		0.5F + 0.5F * std::sin(t * 6.0F),
+		0.5F + 0.5F * std::sin(t * 7.0F + 2.0F),
+		0.5F + 0.5F * std::sin(t * 8.0F + 4.0F),
+	};
+}
+
 void App::renderFrame_() {
-	glClearColor(0.1F, 0.1F, 0.1F, 1.0F);
+	Vec3 bg = backgroundColor_();
+	glClearColor(bg.x, bg.y, bg.z, 1.0F);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	shader_program_.use();
@@ -161,6 +177,10 @@ void App::renderGui_() {
 	ImGui::SliderFloat("Thigh R", &scaleRef(BodyPart::RightThigh), 0.1F, 3.0F);
 	ImGui::SliderFloat("Lower Leg L", &scaleRef(BodyPart::LeftLowerLeg), 0.1F, 3.0F);
 	ImGui::SliderFloat("Lower Leg R", &scaleRef(BodyPart::RightLowerLeg), 0.1F, 3.0F);
+	ImGui::SliderFloat("Left Brow", &scaleRef(BodyPart::LeftBrow), 0.1F, 3.0F);
+	ImGui::SliderFloat("Right Brow", &scaleRef(BodyPart::RightBrow), 0.1F, 3.0F);
+	ImGui::SliderFloat("Left Buttock", &scaleRef(BodyPart::LeftButtock), 0.1F, 3.0F);
+	ImGui::SliderFloat("Right Buttock", &scaleRef(BodyPart::RightButtock), 0.1F, 3.0F);
 	ImGui::End();
 }
 
@@ -181,6 +201,8 @@ void App::renderRotationSliders_(const char* idScope) {
 	}
 	if (ImGui::TreeNodeEx("Head", ImGuiTreeNodeFlags_DefaultOpen)) {
 		rotSlider("Neck", BodyPart::Head, -90.0F, 90.0F);
+		rotSlider("Left Eyebrow", BodyPart::LeftBrow, -45.0F, 45.0F);
+		rotSlider("Right Eyebrow", BodyPart::RightBrow, -45.0F, 45.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNodeEx("Left Arm", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -196,11 +218,13 @@ void App::renderRotationSliders_(const char* idScope) {
 	if (ImGui::TreeNodeEx("Left Leg", ImGuiTreeNodeFlags_DefaultOpen)) {
 		rotSlider("Hip##l", BodyPart::LeftThigh, -180.0F, 180.0F);
 		rotSlider("Knee##l", BodyPart::LeftLowerLeg, -180.0F, 180.0F);
+		rotSlider("Buttock##l", BodyPart::LeftButtock, -45.0F, 45.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNodeEx("Right Leg", ImGuiTreeNodeFlags_DefaultOpen)) {
 		rotSlider("Hip##r", BodyPart::RightThigh, -180.0F, 180.0F);
 		rotSlider("Knee##r", BodyPart::RightLowerLeg, -180.0F, 180.0F);
+		rotSlider("Buttock##r", BodyPart::RightButtock, -45.0F, 45.0F);
 		ImGui::TreePop();
 	}
 

@@ -18,8 +18,7 @@ set(IMGUI_SOURCES
     ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
 )
 
-add_executable(humangl
-    ${IMGUI_SOURCES}
+set(PROJECT_SOURCES
     src/App.cpp
     src/Cube.cpp
     src/Human.cpp
@@ -37,7 +36,12 @@ add_executable(humangl
     src/animation/AnimationPlayer.cpp
 )
 
+add_executable(humangl
+    ${IMGUI_SOURCES}
+    ${PROJECT_SOURCES}
+)
+
 target_include_directories(humangl PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_include_directories(humangl PRIVATE ${IMGUI_DIR} ${IMGUI_DIR}/backends)
-target_compile_options(humangl PRIVATE -Wall -Wextra -Werror)
+set_source_files_properties(${PROJECT_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
 target_link_libraries(humangl glfw GLEW::GLEW)
