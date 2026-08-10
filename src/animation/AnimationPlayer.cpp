@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
+#include <iostream>
 
 #include <imgui.h>
 
@@ -10,9 +11,17 @@
 #include "math/Quaternion.hpp"
 
 AnimationPlayer::AnimationPlayer(const std::string& directory) {
+	if (!std::filesystem::is_directory(directory)) {
+		std::cerr << "Animation directory not found, no clips loaded: " << directory << '\n';
+		return;
+	}
 	for (const auto& entry : std::filesystem::directory_iterator(directory)) {
 		if (entry.is_regular_file() && entry.path().extension() == ".anim") {
-			loadAnimation_(entry.path().string());
+			try {
+				loadAnimation_(entry.path().string());
+			} catch (const std::exception& e) {
+				std::cerr << "Skipping animation: " << e.what() << '\n';
+			}
 		}
 	}
 }
@@ -35,7 +44,9 @@ void AnimationPlayer::play(const std::string& name) {
 }
 
 void AnimationPlayer::pause() {
-	paused_ = true;
+	if (playing_) {
+		paused_ = true;
+	}
 }
 
 void AnimationPlayer::stop() {
@@ -57,7 +68,7 @@ std::optional<RotationMap> AnimationPlayer::update(float dt) {
 		return std::nullopt;
 	}
 
-	if (!paused_) {
+	if (!paused_ && active_->duration > 0.0F) {
 		currentTime_ += dt * speed_;
 		if (currentTime_ >= active_->duration) {
 			currentTime_ = std::fmod(currentTime_, active_->duration);
@@ -118,29 +129,36 @@ void AnimationPlayer::renderGui() {
 	ImGui::SliderFloat("Speed", &speed_, 0.1F, 3.0F, "%.1fx");
 
 	if (playing) {
-		float time = currentTime_;
-		float duration = currentDuration();
-		if (ImGui::SliderFloat("Time", &time, 0.0F, duration, "%.2fs")) {
-			seek(time);
-		}
-
-		if (paused_) {
-			if (ImGui::Button("Start")) {
-				paused_ = false;
-			}
-		} else {
-			if (ImGui::Button("Pause")) {
-				pause();
-			}
-		}
-		ImGui::TextUnformatted(
-			("Playing: " + currentName() + (paused_ ? " (paused)" : "")).c_str());
+		renderPlaybackControls_();
 	} else {
 		if (ImGui::Button("Start")) {
 			if (!names.empty()) {
 				play(names[static_cast<std::size_t>(selectedClip_)]);
 			}
 		}
+	}
+}
+
+void AnimationPlayer::renderPlaybackControls_() {
+	float time = currentTime_;
+	float duration = currentDuration();
+	if (ImGui::SliderFloat("Time", &time, 0.0F, duration, "%.2fs")) {
+		seek(time);
+	}
+
+	ImGui::TextUnformatted(("Playing: " + currentName() + (paused_ ? " (paused)" : "")).c_str());
+	if (paused_) {
+		if (ImGui::Button("Start")) {
+			paused_ = false;
+		}
+	} else {
+		if (ImGui::Button("Pause")) {
+			pause();
+		}
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Stop")) {
+		stop();
 	}
 }
 
@@ -183,14 +201,15 @@ RotationMap AnimationPlayer::interpolate_(const Animation& anim, float time) {
 	t = std::clamp(t, 0.0F, 1.0F);
 
 	RotationMap result;
-	const Quaternion identity;
 	for (std::size_t i = 0; i < kBodyPartCount; ++i) {
 		const auto& a = before.rotations.at(i);
 		const auto& b = after.rotations.at(i);
-		if (!a.has_value() && !b.has_value()) {
-			continue;
+		if (a.has_value() && b.has_value()) {
+			result.at(i) = Quaternion::slerp(*a, *b, t);
+		} else if (a.has_value() || b.has_value()) {
+			// Hold the defined side instead of blending toward the T-pose
+			result.at(i) = a.has_value() ? *a : *b;
 		}
-		result.at(i) = Quaternion::slerp(a.value_or(identity), b.value_or(identity), t);
 	}
 
 	return result;

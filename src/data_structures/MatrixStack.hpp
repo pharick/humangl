@@ -1,6 +1,7 @@
 #ifndef MATRIXSTACK_HPP
 #define MATRIXSTACK_HPP
 
+#include <cstddef>
 #include <stack>
 
 #include "math/Mat4.hpp"
@@ -24,17 +25,25 @@ public:
 
 	private:
 		friend class MatrixStack;
-		Frame(MatrixStack& stack);
+		explicit Frame(MatrixStack& stack);
 
 		MatrixStack& stack_;
+		// Stack depth this frame owns; guards against mutating an inner frame's matrix
+		std::size_t depth_;
 	};
 
 	MatrixStack();
 
+	~MatrixStack() = default;
+	MatrixStack(const MatrixStack&) = delete;
+	MatrixStack& operator=(const MatrixStack&) = delete;
+	MatrixStack(MatrixStack&&) = delete;
+	MatrixStack& operator=(MatrixStack&&) = delete;
+
 	[[nodiscard]] Frame push();
 	Mat4& top();
 	[[nodiscard]] const Mat4& top() const;
-	[[nodiscard]] size_t size() const;
+	[[nodiscard]] std::size_t size() const;
 
 private:
 	friend class Frame;
