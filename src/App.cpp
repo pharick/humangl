@@ -1,7 +1,5 @@
 #include "App.hpp"
 
-#include <cmath>
-
 #include "init/ImguiContext.hpp"
 #include "math/Mat4.hpp"
 #include "math/MathUtils.hpp"
@@ -110,22 +108,8 @@ float App::advanceTime_() {
 	return dt;
 }
 
-Vec3 App::backgroundColor_() const {
-	if (!animation_player_.isPlaying() || animation_player_.currentName() != "disco") {
-		return {0.1F, 0.1F, 0.1F};
-	}
-
-	float t = animation_player_.currentTime();
-	return {
-		0.5F + 0.5F * std::sin(t * 6.0F),
-		0.5F + 0.5F * std::sin(t * 7.0F + 2.0F),
-		0.5F + 0.5F * std::sin(t * 8.0F + 4.0F),
-	};
-}
-
 void App::renderFrame_() {
-	Vec3 bg = backgroundColor_();
-	glClearColor(bg.x, bg.y, bg.z, 1.0F);
+	glClearColor(0.1F, 0.1F, 0.1F, 1.0F);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	shader_program_.use();

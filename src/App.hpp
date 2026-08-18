@@ -51,7 +51,6 @@ private:
 
 	void initShader_();
 	float advanceTime_();
-	Vec3 backgroundColor_() const;
 	void renderFrame_();
 	void renderGui_();
 	void renderRotationSliders_(const char* idScope);

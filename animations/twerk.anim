@@ -1,0 +1,124 @@
+# Twerk animation - squat stance with fast hip and buttock bounce
+# All rotation values are in degrees (pitch yaw roll)
+
+duration 0.8
+
+# Squat, hips back
+@keyframe 0.0
+torso             18   0   0
+head             -10   0   0
+left_upper_arm    20   0 -25
+left_forearm      20   0   0
+right_upper_arm   20   0  25
+right_forearm     20   0   0
+left_thigh       -35   0   6
+left_lower_leg    50   0   0
+right_thigh      -35   0  -6
+right_lower_leg   50   0   0
+left_buttock      25   0  12
+right_buttock    -25   0 -12
+
+# Bounce up, left accent
+@keyframe 0.1
+torso             10   0  -4
+head              -5   0   0
+left_upper_arm    15   0 -25
+left_forearm      15   0   0
+right_upper_arm   15   0  25
+right_forearm     15   0   0
+left_thigh       -22   0  10
+left_lower_leg    35   0   0
+right_thigh      -28   0  -4
+right_lower_leg   42   0   0
+left_buttock     -20   0  18
+right_buttock     20   0  -6
+
+# Drop back down, right accent
+@keyframe 0.2
+torso             20   0   4
+head             -12   0   0
+left_upper_arm    20   0 -25
+left_forearm      20   0   0
+right_upper_arm   20   0  25
+right_forearm     20   0   0
+left_thigh       -38   0   4
+left_lower_leg    55   0   0
+right_thigh      -32   0 -10
+right_lower_leg   48   0   0
+left_buttock      22   0   6
+right_buttock    -22   0 -18
+
+# Bounce up, right accent
+@keyframe 0.3
+torso             10   0   4
+head              -5   0   0
+left_upper_arm    15   0 -25
+left_forearm      15   0   0
+right_upper_arm   15   0  25
+right_forearm     15   0   0
+left_thigh       -28   0   4
+left_lower_leg    42   0   0
+right_thigh      -22   0 -10
+right_lower_leg   35   0   0
+left_buttock     -20   0   6
+right_buttock     20   0 -18
+
+# Drop back down, left accent
+@keyframe 0.4
+torso             20   0  -4
+head             -12   0   0
+left_upper_arm    20   0 -25
+left_forearm      20   0   0
+right_upper_arm   20   0  25
+right_forearm     20   0   0
+left_thigh       -32   0  10
+left_lower_leg    48   0   0
+right_thigh      -38   0  -4
+right_lower_leg   55   0   0
+left_buttock      22   0  18
+right_buttock    -22   0  -6
+
+# Repeat upward hit
+@keyframe 0.5
+torso             10   0  -4
+head              -5   0   0
+left_upper_arm    15   0 -25
+left_forearm      15   0   0
+right_upper_arm   15   0  25
+right_forearm     15   0   0
+left_thigh       -22   0  10
+left_lower_leg    35   0   0
+right_thigh      -28   0  -4
+right_lower_leg   42   0   0
+left_buttock     -20   0  18
+right_buttock     20   0  -6
+
+# Repeat downward hit
+@keyframe 0.6
+torso             20   0   4
+head             -12   0   0
+left_upper_arm    20   0 -25
+left_forearm      20   0   0
+right_upper_arm   20   0  25
+right_forearm     20   0   0
+left_thigh       -38   0   4
+left_lower_leg    55   0   0
+right_thigh      -32   0 -10
+right_lower_leg   48   0   0
+left_buttock      22   0   6
+right_buttock    -22   0 -18
+
+# Loop back to start
+@keyframe 0.8
+torso             18   0   0
+head             -10   0   0
+left_upper_arm    20   0 -25
+left_forearm      20   0   0
+right_upper_arm   20   0  25
+right_forearm     20   0   0
+left_thigh       -35   0   6
+left_lower_leg    50   0   0
+right_thigh      -35   0  -6
+right_lower_leg   50   0   0
+left_buttock      25   0  12
+right_buttock    -25   0 -12
