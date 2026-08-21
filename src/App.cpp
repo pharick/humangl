@@ -124,7 +124,7 @@ void App::renderGui_() {
 	ImGui::SliderFloat3("Position", &body_position_.x, -5.0F, 5.0F);
 	ImGui::SliderFloat("Body Rotation", &body_rotation_, -180.0F, 180.0F);
 	bool resetToDefault = false;
-	if (ImGui::Button("Reset Transform")) {
+	if (ImGui::Button("Reset All")) {
 		body_position_ = Vec3{};
 		body_rotation_ = 0.0F;
 		rotations_.fill(std::nullopt);
