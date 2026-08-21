@@ -72,10 +72,6 @@ Animation AnimationLoader::loadFromFile(const std::string& path) {
 		} else if (token == "@keyframe") {
 			anim.keyframes.emplace_back();
 			current = &anim.keyframes.back();
-			// Shoes are part of every pose, even when an older clip does not
-			// explicitly animate the ankles. They still inherit the full leg motion.
-			current->rotations.at(bodyPartIndex(BodyPart::LeftFoot)) = Quaternion{};
-			current->rotations.at(bodyPartIndex(BodyPart::RightFoot)) = Quaternion{};
 			if (!(ss >> current->time) || current->time < 0.0F) {
 				throw parseError(path, lineNo, "@keyframe requires a non-negative time");
 			}

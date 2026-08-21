@@ -9,6 +9,16 @@ sudo apt update
 sudo apt install build-essential cmake libglfw3-dev libglew-dev libgl1-mesa-dev
 ```
 
+The project needs a C++20 compiler; the `g++` shipped by `build-essential` on
+22.04 and later is new enough.
+
+Fetch the bundled ImGui (skip if you cloned with `--recursive`) — the CMake
+configure step aborts without it:
+
+```bash
+git submodule update --init --recursive
+```
+
 Configure and build:
 
 ```bash
@@ -34,6 +44,12 @@ Install the dependencies:
 
 ```bash
 brew install cmake glfw glew
+```
+
+Fetch the bundled ImGui if you cloned without `--recursive`:
+
+```bash
+git submodule update --init --recursive
 ```
 
 Then build and run using the same commands:

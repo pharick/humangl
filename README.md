@@ -2,16 +2,19 @@
 
 An interactive, animated human model rendered with OpenGL. The body is a hierarchical
 skeleton of cubes; joints can be posed by hand with sliders or driven by keyframe
-animation clips (walk, jump, disco, idle).
+animation clips (walk, jump, disco, gassho, idle).
 
 ## Requirements
 
-- C++23 compiler
-- CMake 3.20+
-- [GLFW 3.4](https://www.glfw.org/)
+- C++20 compiler
+- CMake 3.16+
+- [GLFW 3.3+](https://www.glfw.org/)
 - [GLEW](https://glew.sourceforge.net/)
 
 On macOS: `brew install cmake glfw glew`
+
+See [BUILDING.md](BUILDING.md) for per-platform package lists and the `make`
+shortcuts.
 
 ## Build
 

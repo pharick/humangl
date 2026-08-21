@@ -41,6 +41,9 @@ const Vec3 kShoeSize{0.18F, 0.18F, 0.32F};
 
 // The ankle is at the top of the shoe. Keep the heel flush with the back of
 // the lower leg and let the remaining depth form the toe in front.
+// drawNode_() multiplies renderOffset by the shoe's own scaled size, so this
+// stays flush only while the shoe and lower-leg scale sliders match. Scaling
+// one without the other detaches the heel from the calf.
 const Vec3 kShoeRenderOffset{
 	0.0F,
 	-0.5F,

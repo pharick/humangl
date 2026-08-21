@@ -1,5 +1,6 @@
 # Japanese gassho greeting - palms together, gentle bow, return to neutral
 # All rotation values are in degrees (pitch yaw roll)
+# foot pitch: positive = toe down (heel up), negative = toe up (heel down)
 
 duration 3.4
 
@@ -13,8 +14,10 @@ right_upper_arm    0   0    0
 right_forearm      0   0    0
 left_thigh         0   0    0
 left_lower_leg     0   0    0
+left_foot          0   0    0
 right_thigh        0   0    0
 right_lower_leg    0   0    0
+right_foot         0   0    0
 
 # First bring both arms forward, clear of the torso
 @keyframe 0.4
@@ -26,8 +29,10 @@ right_upper_arm  -35   0    0
 right_forearm    -25   0    0
 left_thigh         0   0    0
 left_lower_leg     0   0    0
+left_foot          0   0    0
 right_thigh        0   0    0
 right_lower_leg    0   0    0
+right_foot         0   0    0
 
 # Fold the raised arms inward until the palms meet in front of the chest
 @keyframe 0.9
@@ -39,8 +44,10 @@ right_upper_arm  -35   0   18
 right_forearm    -25   0  -88
 left_thigh         0   0    0
 left_lower_leg     0   0    0
+left_foot          0   0    0
 right_thigh        0   0    0
 right_lower_leg    0   0    0
+right_foot         0   0    0
 
 # Bow while keeping the palms together
 @keyframe 1.4
@@ -52,8 +59,10 @@ right_upper_arm  -35   0   18
 right_forearm    -25   0  -88
 left_thigh        -3   0    0
 left_lower_leg     5   0    0
+left_foot         -2   0    0
 right_thigh       -3   0    0
 right_lower_leg    5   0    0
+right_foot        -2   0    0
 
 # Hold the respectful bow
 @keyframe 1.9
@@ -65,8 +74,10 @@ right_upper_arm  -35   0   18
 right_forearm    -25   0  -88
 left_thigh        -3   0    0
 left_lower_leg     5   0    0
+left_foot         -2   0    0
 right_thigh       -3   0    0
 right_lower_leg    5   0    0
+right_foot        -2   0    0
 
 # Straighten while keeping the gassho gesture
 @keyframe 2.5
@@ -78,8 +89,10 @@ right_upper_arm  -35   0   18
 right_forearm    -25   0  -88
 left_thigh         0   0    0
 left_lower_leg     0   0    0
+left_foot          0   0    0
 right_thigh        0   0    0
 right_lower_leg    0   0    0
+right_foot         0   0    0
 
 # Lower the hands and return smoothly to neutral for the loop
 @keyframe 3.4
@@ -91,5 +104,7 @@ right_upper_arm    0   0    0
 right_forearm      0   0    0
 left_thigh         0   0    0
 left_lower_leg     0   0    0
+left_foot          0   0    0
 right_thigh        0   0    0
 right_lower_leg    0   0    0
+right_foot         0   0    0

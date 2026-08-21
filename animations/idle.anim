@@ -1,6 +1,7 @@
 # Idle animation - relaxed breathing with subtle arm sway
 # Calm standing pose with gentle breathing motion
 # positive pitch = back (from screen), negative = forward
+# foot pitch: positive = toe down (heel up), negative = toe up (heel down)
 
 duration 3.0
 
@@ -12,6 +13,8 @@ left_upper_arm   -5  0  0
 left_forearm     -5  0  0
 right_upper_arm  -5  0  0
 right_forearm    -5  0  0
+left_foot         0  0  0
+right_foot        0  0  0
 
 # Breathe in - slight chest lift, arms drift
 @keyframe 0.75
@@ -21,6 +24,8 @@ left_upper_arm   -2  0  -3
 left_forearm     -5  0  0
 right_upper_arm  -2  0   3
 right_forearm    -5  0  0
+left_foot        -2  0  0
+right_foot       -1  0  0
 
 # Mid cycle - arms swing forward slightly
 @keyframe 1.5
@@ -30,6 +35,8 @@ left_upper_arm   -8  0   2
 left_forearm     -7  0  0
 right_upper_arm  -8  0  -2
 right_forearm    -7  0  0
+left_foot         1  0  0
+right_foot        2  0  0
 
 # Breathe out - arms drift back
 @keyframe 2.25
@@ -39,6 +46,8 @@ left_upper_arm   -3  0  -2
 left_forearm     -5  0  0
 right_upper_arm  -3  0   2
 right_forearm    -5  0  0
+left_foot        -1  0  0
+right_foot       -2  0  0
 
 # Return to start
 @keyframe 3.0
@@ -48,3 +57,5 @@ left_upper_arm   -5  0  0
 left_forearm     -5  0  0
 right_upper_arm  -5  0  0
 right_forearm    -5  0  0
+left_foot         0  0  0
+right_foot        0  0  0

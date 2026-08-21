@@ -1,9 +1,9 @@
 #include "ShaderProgram.hpp"
 
-#include <format>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 ShaderProgram::~ShaderProgram() {
@@ -73,7 +73,7 @@ GLint ShaderProgram::getUniformLocation(const std::string& name) const {
 GLint ShaderProgram::getRequiredUniformLocation(const std::string& name) const {
 	GLint location = getUniformLocation(name);
 	if (location == -1) {
-		throw std::runtime_error(std::format("Uniform '{}' not found in shader", name));
+		throw std::runtime_error("Uniform '" + name + "' not found in shader");
 	}
 	return location;
 }
@@ -94,7 +94,7 @@ void ShaderProgram::setUniform(GLint location, const Vec3& vec) {
 GLuint ShaderProgram::loadShader_(const std::string& filename, GLenum shaderType) {
 	std::ifstream shaderFile(filename);
 	if (!shaderFile.is_open()) {
-		throw std::runtime_error(std::format("Failed to open shader file: {}", filename));
+		throw std::runtime_error("Failed to open shader file: " + filename);
 	}
 
 	std::stringstream shaderData;
@@ -114,7 +114,7 @@ GLuint ShaderProgram::loadShader_(const std::string& filename, GLenum shaderType
 		std::vector<GLchar> infoLog(infoLogLength + 1);
 		glGetShaderInfoLog(shader, infoLogLength, nullptr, infoLog.data());
 		std::string errorMsg =
-			std::format("Shader compile failure in {}: {}", filename, infoLog.data());
+			"Shader compile failure in " + filename + ": " + infoLog.data();
 		glDeleteShader(shader);
 		throw std::runtime_error(errorMsg);
 	}
@@ -139,7 +139,7 @@ void ShaderProgram::linkProgram_(GLuint vertexShader, GLuint fragmentShader) {
 		glGetProgramiv(program_, GL_INFO_LOG_LENGTH, &infoLogLength);
 		std::vector<GLchar> infoLog(infoLogLength + 1);
 		glGetProgramInfoLog(program_, infoLogLength, nullptr, infoLog.data());
-		std::string errorMsg = std::format("Shader link failure: {}", infoLog.data());
+		std::string errorMsg = std::string("Shader link failure: ") + infoLog.data();
 		glDeleteProgram(program_);
 		program_ = 0;
 		throw std::runtime_error(errorMsg);
