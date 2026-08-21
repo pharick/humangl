@@ -19,7 +19,7 @@ cmake --build build
 
 - GLFW 3.4
 - GLEW
-- C++23 compiler
+- C++20 compiler
 
 ## Architecture
 

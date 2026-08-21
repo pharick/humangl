@@ -1,10 +1,12 @@
-cmake_minimum_required(VERSION 3.20)
-project(humangl)
+cmake_minimum_required(VERSION 3.16)
+project(humangl LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(glfw3 3.4 REQUIRED)
+find_package(OpenGL REQUIRED)
+find_package(glfw3 3.3 REQUIRED)
 find_package(GLEW REQUIRED)
 
 # ImGui sources
@@ -44,4 +46,4 @@ add_executable(humangl
 target_include_directories(humangl PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_include_directories(humangl PRIVATE ${IMGUI_DIR} ${IMGUI_DIR}/backends)
 set_source_files_properties(${PROJECT_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
-target_link_libraries(humangl glfw GLEW::GLEW)
+target_link_libraries(humangl PRIVATE glfw GLEW::GLEW OpenGL::GL)
