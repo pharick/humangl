@@ -22,8 +22,6 @@ BodyPart bodyPartFromString(const std::string& s) {
 		{"right_lower_leg", BodyPart::RightLowerLeg},
 		{"left_brow", BodyPart::LeftBrow},
 		{"right_brow", BodyPart::RightBrow},
-		{"left_buttock", BodyPart::LeftButtock},
-		{"right_buttock", BodyPart::RightButtock},
 	};
 	auto it = map.find(s);
 	if (it == map.end()) {
@@ -98,24 +96,13 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 		.children = vectorOf(
 			ChildJoint{.child = std::move(rightForearm), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
 	});
-	auto leftButtock = std::make_unique<ModelNode>(ModelNode{
-		.part = BodyPart::LeftButtock,
-		.baseSize = {0.3F, 0.2F, 0.1F},
-		.render = RenderInfo{.color = {0.2F, 0.3F, 0.6F}, .renderOffset = {0.0F, -0.6F, -0.5F}},
-	});
-	auto rightButtock = std::make_unique<ModelNode>(ModelNode{
-		.part = BodyPart::RightButtock,
-		.baseSize = {0.3F, 0.2F, 0.1F},
-		.render = RenderInfo{.color = {0.2F, 0.3F, 0.6F}, .renderOffset = {0.0F, -0.6F, -0.5F}},
-	});
 	auto leftThigh = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::LeftThigh,
 		.baseSize = {0.2F, 0.5F, 0.2F},
 		.render = RenderInfo{.color = {0.2F, 0.3F, 0.6F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 		.selfJointOffsetFract = {1.0F, 0.0F, 0.0F},
 		.children = vectorOf(
-			ChildJoint{.child = std::move(leftLowerLeg), .jointOffsetFract = {0.0F, -2.0F, 0.0F}},
-			ChildJoint{.child = std::move(leftButtock), .jointOffsetFract = {0.5F, 0.1F, -1.0F}}),
+			ChildJoint{.child = std::move(leftLowerLeg), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
 	});
 	auto rightThigh = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::RightThigh,
@@ -123,8 +110,7 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 		.render = RenderInfo{.color = {0.2F, 0.3F, 0.6F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 		.selfJointOffsetFract = {-1.0F, 0.0F, 0.0F},
 		.children = vectorOf(
-			ChildJoint{.child = std::move(rightLowerLeg), .jointOffsetFract = {0.0F, -2.0F, 0.0F}},
-			ChildJoint{.child = std::move(rightButtock), .jointOffsetFract = {-0.5F, 0.1F, -1.0F}}),
+			ChildJoint{.child = std::move(rightLowerLeg), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
 	});
 	auto torso = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::Torso,

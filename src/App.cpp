@@ -167,8 +167,6 @@ void App::renderGui_() {
 	ImGui::SliderFloat("Lower Leg R", &scaleRef(BodyPart::RightLowerLeg), 0.1F, 3.0F);
 	ImGui::SliderFloat("Left Brow", &scaleRef(BodyPart::LeftBrow), 0.1F, 3.0F);
 	ImGui::SliderFloat("Right Brow", &scaleRef(BodyPart::RightBrow), 0.1F, 3.0F);
-	ImGui::SliderFloat("Left Buttock", &scaleRef(BodyPart::LeftButtock), 0.1F, 3.0F);
-	ImGui::SliderFloat("Right Buttock", &scaleRef(BodyPart::RightButtock), 0.1F, 3.0F);
 	ImGui::End();
 }
 
@@ -211,13 +209,11 @@ void App::renderRotationSliders_(const char* idScope, const RotationMap* display
 	if (ImGui::TreeNodeEx("Left Leg", ImGuiTreeNodeFlags_DefaultOpen)) {
 		rotSlider("Hip##l", BodyPart::LeftThigh, -180.0F, 180.0F);
 		rotSlider("Knee##l", BodyPart::LeftLowerLeg, -180.0F, 180.0F);
-		rotSlider("Buttock##l", BodyPart::LeftButtock, -45.0F, 45.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNodeEx("Right Leg", ImGuiTreeNodeFlags_DefaultOpen)) {
 		rotSlider("Hip##r", BodyPart::RightThigh, -180.0F, 180.0F);
 		rotSlider("Knee##r", BodyPart::RightLowerLeg, -180.0F, 180.0F);
-		rotSlider("Buttock##r", BodyPart::RightButtock, -45.0F, 45.0F);
 		ImGui::TreePop();
 	}
 
