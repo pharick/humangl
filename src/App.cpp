@@ -123,10 +123,24 @@ void App::renderGui_() {
 
 	ImGui::SliderFloat3("Position", &body_position_.x, -5.0F, 5.0F);
 	ImGui::SliderFloat("Body Rotation", &body_rotation_, -180.0F, 180.0F);
+	bool resetToDefault = false;
+	if (ImGui::Button("Reset All")) {
+		body_position_ = Vec3{};
+		body_rotation_ = 0.0F;
+		rotations_.fill(std::nullopt);
+		rotation_eulers_.fill(Vec3{});
+		scales_.fill(1.0F);
+		animated_rotations_.reset();
+		animation_player_.stop();
+		manual_mode_ = true;
+		resetToDefault = true;
+	}
 	ImGui::Separator();
 
 	if (ImGui::BeginTabBar("ModeTabs")) {
-		if (ImGui::BeginTabItem("Manual")) {
+		const ImGuiTabItemFlags manualTabFlags =
+			resetToDefault ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None;
+		if (ImGui::BeginTabItem("Manual", nullptr, manualTabFlags)) {
 			if (!manual_mode_) {
 				// Freeze playback so the playhead survives a round-trip through this tab
 				animation_player_.pause();
@@ -165,6 +179,13 @@ void App::renderGui_() {
 	ImGui::SliderFloat("Thigh R", &scaleRef(BodyPart::RightThigh), 0.1F, 3.0F);
 	ImGui::SliderFloat("Lower Leg L", &scaleRef(BodyPart::LeftLowerLeg), 0.1F, 3.0F);
 	ImGui::SliderFloat("Lower Leg R", &scaleRef(BodyPart::RightLowerLeg), 0.1F, 3.0F);
+	ImGui::SliderFloat("Shoe L", &scaleRef(BodyPart::LeftFoot), 0.1F, 3.0F);
+	ImGui::SliderFloat("Shoe R", &scaleRef(BodyPart::RightFoot), 0.1F, 3.0F);
+	ImGui::SliderFloat("Left Brow", &scaleRef(BodyPart::LeftBrow), 0.1F, 3.0F);
+	ImGui::SliderFloat("Right Brow", &scaleRef(BodyPart::RightBrow), 0.1F, 3.0F);
+	if (ImGui::Button("Reset Scale")) {
+		scales_.fill(1.0F);
+	}
 	ImGui::End();
 }
 
@@ -190,6 +211,8 @@ void App::renderRotationSliders_(const char* idScope, const RotationMap* display
 	}
 	if (ImGui::TreeNodeEx("Head", ImGuiTreeNodeFlags_DefaultOpen)) {
 		rotSlider("Neck", BodyPart::Head, -90.0F, 90.0F);
+		rotSlider("Left Eyebrow", BodyPart::LeftBrow, -45.0F, 45.0F);
+		rotSlider("Right Eyebrow", BodyPart::RightBrow, -45.0F, 45.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNodeEx("Left Arm", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -205,11 +228,13 @@ void App::renderRotationSliders_(const char* idScope, const RotationMap* display
 	if (ImGui::TreeNodeEx("Left Leg", ImGuiTreeNodeFlags_DefaultOpen)) {
 		rotSlider("Hip##l", BodyPart::LeftThigh, -180.0F, 180.0F);
 		rotSlider("Knee##l", BodyPart::LeftLowerLeg, -180.0F, 180.0F);
+		rotSlider("Shoe / Ankle##l", BodyPart::LeftFoot, -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 	if (ImGui::TreeNodeEx("Right Leg", ImGuiTreeNodeFlags_DefaultOpen)) {
 		rotSlider("Hip##r", BodyPart::RightThigh, -180.0F, 180.0F);
 		rotSlider("Knee##r", BodyPart::RightLowerLeg, -180.0F, 180.0F);
+		rotSlider("Shoe / Ankle##r", BodyPart::RightFoot, -180.0F, 180.0F);
 		ImGui::TreePop();
 	}
 

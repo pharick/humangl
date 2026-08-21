@@ -20,6 +20,10 @@ BodyPart bodyPartFromString(const std::string& s) {
 		{"right_thigh", BodyPart::RightThigh},
 		{"left_lower_leg", BodyPart::LeftLowerLeg},
 		{"right_lower_leg", BodyPart::RightLowerLeg},
+		{"left_foot", BodyPart::LeftFoot},
+		{"right_foot", BodyPart::RightFoot},
+		{"left_brow", BodyPart::LeftBrow},
+		{"right_brow", BodyPart::RightBrow},
 	};
 	auto it = map.find(s);
 	if (it == map.end()) {
@@ -32,6 +36,20 @@ static constexpr GLuint kVertexShaderPositionLocation = 0;
 
 namespace {
 
+const Vec3 kLowerLegSize{0.18F, 0.55F, 0.18F};
+const Vec3 kShoeSize{0.18F, 0.18F, 0.32F};
+
+// The ankle is at the top of the shoe. Keep the heel flush with the back of
+// the lower leg and let the remaining depth form the toe in front.
+// drawNode_() multiplies renderOffset by the shoe's own scaled size, so this
+// stays flush only while the shoe and lower-leg scale sliders match. Scaling
+// one without the other detaches the heel from the calf.
+const Vec3 kShoeRenderOffset{
+	0.0F,
+	-0.5F,
+	(kShoeSize.z - kLowerLegSize.z) / (2.0F * kShoeSize.z),
+};
+
 template<typename... Joints>
 std::vector<ChildJoint> vectorOf(Joints&&... joints) {
 	std::vector<ChildJoint> vec;
@@ -40,10 +58,23 @@ std::vector<ChildJoint> vectorOf(Joints&&... joints) {
 }
 
 std::unique_ptr<ModelNode> buildHumanModel() {
+	auto leftBrow = std::make_unique<ModelNode>(ModelNode{
+		.part = BodyPart::LeftBrow,
+		.baseSize = {0.15F, 0.05F, 0.05F},
+		.render = RenderInfo{.color = {0.1F, 0.1F, 0.1F}, .renderOffset = {0.0F, 0.5F, 0.2F}},
+	});
+	auto rightBrow = std::make_unique<ModelNode>(ModelNode{
+		.part = BodyPart::RightBrow,
+		.baseSize = {0.15F, 0.05F, 0.05F},
+		.render = RenderInfo{.color = {0.1F, 0.1F, 0.1F}, .renderOffset = {0.0F, 0.5F, 0.2F}},
+	});
 	auto head = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::Head,
 		.baseSize = {0.4F, 0.4F, 0.4F},
 		.render = RenderInfo{.color = {0.8F, 0.6F, 0.5F}, .renderOffset = {0.0F, 0.5F, 0.0F}},
+		.children = vectorOf(
+		ChildJoint{.child = std::move(leftBrow), .jointOffsetFract = {-0.3F, 1.35F, 1.05F}},
+		ChildJoint{.child = std::move(rightBrow), .jointOffsetFract = {0.3F, 1.35F, 1.05F}}),
 	});
 	auto leftForearm = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::LeftForearm,
@@ -55,15 +86,31 @@ std::unique_ptr<ModelNode> buildHumanModel() {
 		.baseSize = {0.13F, 0.5F, 0.13F},
 		.render = RenderInfo{.color = {0.8F, 0.6F, 0.5F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
 	});
+	auto leftFoot = std::make_unique<ModelNode>(ModelNode{
+		.part = BodyPart::LeftFoot,
+		.baseSize = kShoeSize,
+		.render = RenderInfo{.color = {0.48F, 0.30F, 0.16F},
+							 .renderOffset = kShoeRenderOffset},
+	});
+	auto rightFoot = std::make_unique<ModelNode>(ModelNode{
+		.part = BodyPart::RightFoot,
+		.baseSize = kShoeSize,
+		.render = RenderInfo{.color = {0.48F, 0.30F, 0.16F},
+							 .renderOffset = kShoeRenderOffset},
+	});
 	auto leftLowerLeg = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::LeftLowerLeg,
-		.baseSize = {0.18F, 0.55F, 0.18F},
+		.baseSize = kLowerLegSize,
 		.render = RenderInfo{.color = {0.8F, 0.6F, 0.5F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
+		.children = vectorOf(
+			ChildJoint{.child = std::move(leftFoot), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
 	});
 	auto rightLowerLeg = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::RightLowerLeg,
-		.baseSize = {0.18F, 0.55F, 0.18F},
+		.baseSize = kLowerLegSize,
 		.render = RenderInfo{.color = {0.8F, 0.6F, 0.5F}, .renderOffset = {0.0F, -0.5F, 0.0F}},
+		.children = vectorOf(
+			ChildJoint{.child = std::move(rightFoot), .jointOffsetFract = {0.0F, -2.0F, 0.0F}}),
 	});
 	auto leftUpperArm = std::make_unique<ModelNode>(ModelNode{
 		.part = BodyPart::LeftUpperArm,

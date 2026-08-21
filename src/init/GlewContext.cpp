@@ -1,12 +1,12 @@
 #include "GlewContext.hpp"
 
-#include <format>
 #include <stdexcept>
+#include <string>
 
 GlewContext::GlewContext() {
 	GLenum err = glewInit();
 	if (err != GLEW_OK) {
 		const auto* const error_string = reinterpret_cast<const char*>(glewGetErrorString(err));
-		throw std::runtime_error(std::format("Failed to initialize GLEW: {}", error_string));
+		throw std::runtime_error(std::string("Failed to initialize GLEW: ") + error_string);
 	}
 };

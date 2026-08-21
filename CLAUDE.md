@@ -20,9 +20,10 @@ cmake --build build
 
 ## Dependencies
 
-- GLFW 3.4
+- GLFW 3.3 or newer
 - GLEW
-- C++23 compiler
+- OpenGL
+- C++20 compiler
 - Dear ImGui (git submodule at `libs/imgui`, built as a separate static library without `-Werror`)
 
 ## Architecture

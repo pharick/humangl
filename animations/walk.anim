@@ -2,6 +2,7 @@
 # All rotation values are in degrees (pitch yaw roll)
 # x(pitch): positive = from screen, negative = towards screen
 # y(yaw) = twist, z(roll) = left/right
+# foot pitch: positive = toe down (heel up), negative = toe up (heel down)
 
 duration 0.8
 
@@ -13,6 +14,8 @@ left_thigh      -20  0  0
 right_thigh      20  0  0
 left_lower_leg    5  0  0
 right_lower_leg  30  0  0
+left_foot         7  0  0
+right_foot      -10  0  0
 left_upper_arm   20  0  0
 right_upper_arm -20  0  0
 left_forearm    -10  0  0
@@ -26,6 +29,8 @@ left_thigh        5  0  0
 right_thigh       0  0  0
 left_lower_leg    5  0  0
 right_lower_leg  35  0  0
+left_foot       -10  0  0
+right_foot      -23  0  0
 left_upper_arm    0  0  0
 right_upper_arm   0  0  0
 left_forearm    -10  0  0
@@ -39,6 +44,8 @@ left_thigh       20  0  0
 right_thigh     -20  0  0
 left_lower_leg   30  0  0
 right_lower_leg   5  0  0
+left_foot       -10  0  0
+right_foot        7  0  0
 left_upper_arm  -20  0  0
 right_upper_arm  20  0  0
 left_forearm    -25  0  0
@@ -52,6 +59,8 @@ left_thigh        0  0  0
 right_thigh       5  0  0
 left_lower_leg   35  0  0
 right_lower_leg   5  0  0
+left_foot       -23  0  0
+right_foot      -10  0  0
 left_upper_arm    0  0  0
 right_upper_arm   0  0  0
 left_forearm    -20  0  0

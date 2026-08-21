@@ -1,6 +1,7 @@
 # Jump animation - vertical jump with arm swing
 # Phases: crouch preparation, launch, airborne, landing, recovery
 # positive pitch = back (from screen), negative = forward
+# foot pitch: positive = toe down (heel up), negative = toe up (heel down)
 
 duration 1.4
 
@@ -14,8 +15,10 @@ right_upper_arm  0  0  0
 right_forearm    0  0  0
 left_thigh       0  0  0
 left_lower_leg   0  0  0
+left_foot        0  0  0
 right_thigh      0  0  0
 right_lower_leg  0  0  0
+right_foot       0  0  0
 
 # Crouch preparation - bend knees, swing arms forward
 @keyframe 0.21
@@ -27,8 +30,10 @@ right_upper_arm  40  0  0
 right_forearm    30  0  0
 left_thigh      -35  0  0
 left_lower_leg   50  0  0
+left_foot       -15  0  0
 right_thigh     -35  0  0
 right_lower_leg  50  0  0
+right_foot      -15  0  0
 
 # Launch - push off, swing arms back and up
 @keyframe 0.35
@@ -40,8 +45,10 @@ right_upper_arm -60  0  0
 right_forearm   -20  0  0
 left_thigh       15  0  0
 left_lower_leg    5  0  0
+left_foot        20  0  0
 right_thigh      15  0  0
 right_lower_leg   5  0  0
+right_foot       20  0  0
 
 # Airborne peak - arms high overhead
 @keyframe 0.63
@@ -53,8 +60,10 @@ right_upper_arm -140  0  0
 right_forearm   -20  0  0
 left_thigh       20  0  0
 left_lower_leg   25  0  0
+left_foot        15  0  0
 right_thigh      20  0  0
 right_lower_leg  25  0  0
+right_foot       15  0  0
 
 # Descending - prepare for landing
 @keyframe 0.84
@@ -66,8 +75,10 @@ right_upper_arm -80  0  0
 right_forearm   -10  0  0
 left_thigh       10  0  0
 left_lower_leg   15  0  0
+left_foot         5  0  0
 right_thigh      10  0  0
 right_lower_leg  15  0  0
+right_foot        5  0  0
 
 # Landing impact - deep knee bend to absorb, arms forward for balance
 @keyframe 0.98
@@ -79,8 +90,10 @@ right_upper_arm -30  0  0
 right_forearm   -20  0  0
 left_thigh      -45  0  0
 left_lower_leg   60  0  0
+left_foot       -15  0  0
 right_thigh     -45  0  0
 right_lower_leg  60  0  0
+right_foot      -15  0  0
 
 # Recovery - straightening up
 @keyframe 1.19
@@ -92,8 +105,10 @@ right_upper_arm -10  0  0
 right_forearm   -10  0  0
 left_thigh      -15  0  0
 left_lower_leg   25  0  0
+left_foot       -10  0  0
 right_thigh     -15  0  0
 right_lower_leg  25  0  0
+right_foot      -10  0  0
 
 # Return to standing
 @keyframe 1.4
@@ -105,5 +120,7 @@ right_upper_arm   0  0  0
 right_forearm     0  0  0
 left_thigh        0  0  0
 left_lower_leg    0  0  0
+left_foot         0  0  0
 right_thigh       0  0  0
 right_lower_leg   0  0  0
+right_foot        0  0  0

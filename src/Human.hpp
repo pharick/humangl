@@ -27,6 +27,10 @@ enum class BodyPart : std::uint8_t {
 	RightThigh,
 	LeftLowerLeg,
 	RightLowerLeg,
+	LeftFoot,
+	RightFoot,
+	LeftBrow,
+	RightBrow,
 	Count_,
 };
 
