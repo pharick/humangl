@@ -3,7 +3,6 @@
 
 #include <array>
 
-#include "Quaternion.hpp"
 #include "Vec3.hpp"
 
 class Mat4 {

@@ -2,6 +2,11 @@
 
 #include <cmath>
 
+namespace {
+// Shared tolerance: isZero() must agree with normalized() on what "too short" means
+constexpr float kEpsilon = 1e-6F;
+} // anonymous namespace
+
 Vec3::Vec3() : x(0), y(0), z(0) {}
 
 Vec3::Vec3(float x, float y, float z) : x(x), y(y), z(z) {}
@@ -41,7 +46,7 @@ Vec3& Vec3::operator-=(const Vec3& other) {
 }
 
 bool Vec3::isZero() const {
-	return x == 0.0F && y == 0.0F && z == 0.0F;
+	return length() < kEpsilon;
 }
 
 float Vec3::length() const {
@@ -50,7 +55,7 @@ float Vec3::length() const {
 
 Vec3 Vec3::normalized() const {
 	float len = length();
-	if (len < 1e-6F) {
+	if (len < kEpsilon) {
 		return {};
 	}
 	return {x / len, y / len, z / len};

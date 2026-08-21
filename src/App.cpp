@@ -82,10 +82,7 @@ void App::mainLoop() {
 	while (glfwWindowShouldClose(window_) == GLFW_FALSE) {
 		glfwPollEvents();
 
-		auto animated_rotations = animation_player_.update(advanceTime_());
-		if (animated_rotations.has_value()) {
-			rotations_ = *animated_rotations;
-		}
+		animated_rotations_ = animation_player_.update(advanceTime_());
 
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
@@ -112,8 +109,11 @@ void App::renderFrame_() {
 	glClearColor(0.1F, 0.1F, 0.1F, 1.0F);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+	const RotationMap& rotations =
+		(!manual_mode_ && animated_rotations_.has_value()) ? *animated_rotations_ : rotations_;
+
 	shader_program_.use();
-	human_.draw(body_position_, body_rotation_, rotations_, scales_, model_matrix_uniform_location_,
+	human_.draw(body_position_, body_rotation_, rotations, scales_, model_matrix_uniform_location_,
 				color_uniform_location_);
 	ShaderProgram::unuse();
 }
@@ -127,17 +127,21 @@ void App::renderGui_() {
 
 	if (ImGui::BeginTabBar("ModeTabs")) {
 		if (ImGui::BeginTabItem("Manual")) {
-			if (animation_player_.isPlaying()) {
-				animation_player_.stop();
+			if (!manual_mode_) {
+				// Freeze playback so the playhead survives a round-trip through this tab
+				animation_player_.pause();
 			}
-			renderRotationSliders_("manual");
+			manual_mode_ = true;
+			renderRotationSliders_("manual", nullptr);
 			ImGui::EndTabItem();
 		}
 		if (ImGui::BeginTabItem("Animation")) {
+			manual_mode_ = false;
 			animation_player_.renderGui();
 			ImGui::Separator();
 			ImGui::BeginDisabled();
-			renderRotationSliders_("anim");
+			renderRotationSliders_("anim", animated_rotations_.has_value() ? &*animated_rotations_
+																		  : &rotations_);
 			ImGui::EndDisabled();
 			ImGui::EndTabItem();
 		}
@@ -168,14 +172,19 @@ void App::renderGui_() {
 	ImGui::End();
 }
 
-void App::renderRotationSliders_(const char* idScope) {
+void App::renderRotationSliders_(const char* idScope, const RotationMap* display) {
 	ImGui::PushID(idScope);
 
-	auto rotSlider = [this](const char* label, BodyPart part, float minV, float maxV) {
-		auto& slot = rotations_.at(bodyPartIndex(part));
-		Vec3 euler = slot.value_or(Quaternion{}).toEulerDegrees();
+	auto rotSlider = [this, display](const char* label, BodyPart part, float minV, float maxV) {
+		auto idx = bodyPartIndex(part);
+		if (display != nullptr) {
+			Vec3 euler = display->at(idx).value_or(Quaternion{}).toEulerDegrees();
+			ImGui::SliderFloat3(label, &euler.x, minV, maxV);
+			return;
+		}
+		Vec3& euler = rotation_eulers_.at(idx);
 		if (ImGui::SliderFloat3(label, &euler.x, minV, maxV)) {
-			slot = Quaternion::fromEulerDegrees(euler);
+			rotations_.at(idx) = Quaternion::fromEulerDegrees(euler);
 		}
 	};
 

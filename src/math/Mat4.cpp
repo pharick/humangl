@@ -18,8 +18,8 @@ Mat4 Mat4::operator*(const Mat4& other) const {
 	for (std::size_t col = 0; col < 4; col++) {
 		for (std::size_t row = 0; row < 4; row++) {
 			result.at(col).at(row) =
-				at(0).at(row) * other.at(col).at(0) + at(1).at(row) * other.at(col).at(1) +
-				at(2).at(row) * other.at(col).at(2) + at(3).at(row) * other.at(col).at(3);
+				(at(0).at(row) * other.at(col).at(0)) + (at(1).at(row) * other.at(col).at(1)) +
+				(at(2).at(row) * other.at(col).at(2)) + (at(3).at(row) * other.at(col).at(3));
 		}
 	}
 	return result;

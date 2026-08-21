@@ -5,13 +5,22 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE RelWithDebInfo)
+endif()
+
 find_package(OpenGL REQUIRED)
 find_package(glfw3 3.3 REQUIRED)
 find_package(GLEW REQUIRED)
 
-# ImGui sources
-set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/libs/imgui)
-set(IMGUI_SOURCES
+# Vendored ImGui as its own target so project warning flags don't apply to it
+set(IMGUI_DIR ${PROJECT_SOURCE_DIR}/libs/imgui)
+if(NOT EXISTS ${IMGUI_DIR}/imgui.cpp)
+    message(FATAL_ERROR
+        "ImGui sources not found in libs/imgui; run: git submodule update --init --recursive")
+endif()
+
+add_library(imgui STATIC
     ${IMGUI_DIR}/imgui.cpp
     ${IMGUI_DIR}/imgui_draw.cpp
     ${IMGUI_DIR}/imgui_tables.cpp
@@ -19,8 +28,10 @@ set(IMGUI_SOURCES
     ${IMGUI_DIR}/backends/imgui_impl_glfw.cpp
     ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
 )
+target_include_directories(imgui SYSTEM PUBLIC ${IMGUI_DIR} ${IMGUI_DIR}/backends)
+target_link_libraries(imgui PUBLIC glfw)
 
-set(PROJECT_SOURCES
+add_executable(humangl
     src/App.cpp
     src/Cube.cpp
     src/Human.cpp
@@ -38,12 +49,6 @@ set(PROJECT_SOURCES
     src/animation/AnimationPlayer.cpp
 )
 
-add_executable(humangl
-    ${IMGUI_SOURCES}
-    ${PROJECT_SOURCES}
-)
-
-target_include_directories(humangl PRIVATE ${CMAKE_SOURCE_DIR}/src)
-target_include_directories(humangl PRIVATE ${IMGUI_DIR} ${IMGUI_DIR}/backends)
-set_source_files_properties(${PROJECT_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
-target_link_libraries(humangl PRIVATE glfw GLEW::GLEW OpenGL::GL)
+target_include_directories(humangl PRIVATE ${PROJECT_SOURCE_DIR}/src)
+target_compile_options(humangl PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(humangl PRIVATE imgui glfw GLEW::GLEW OpenGL::GL)

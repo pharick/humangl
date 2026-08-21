@@ -29,6 +29,7 @@ public:
 
 private:
 	void loadAnimation_(const std::string& path);
+	void renderPlaybackControls_();
 	static RotationMap interpolate_(const Animation& anim, float time);
 
 	std::unordered_map<std::string, Animation> clips_;
