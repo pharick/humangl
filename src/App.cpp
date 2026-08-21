@@ -123,10 +123,24 @@ void App::renderGui_() {
 
 	ImGui::SliderFloat3("Position", &body_position_.x, -5.0F, 5.0F);
 	ImGui::SliderFloat("Body Rotation", &body_rotation_, -180.0F, 180.0F);
+	bool resetToDefault = false;
+	if (ImGui::Button("Reset Transform")) {
+		body_position_ = Vec3{};
+		body_rotation_ = 0.0F;
+		rotations_.fill(std::nullopt);
+		rotation_eulers_.fill(Vec3{});
+		scales_.fill(1.0F);
+		animated_rotations_.reset();
+		animation_player_.stop();
+		manual_mode_ = true;
+		resetToDefault = true;
+	}
 	ImGui::Separator();
 
 	if (ImGui::BeginTabBar("ModeTabs")) {
-		if (ImGui::BeginTabItem("Manual")) {
+		const ImGuiTabItemFlags manualTabFlags =
+			resetToDefault ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None;
+		if (ImGui::BeginTabItem("Manual", nullptr, manualTabFlags)) {
 			if (!manual_mode_) {
 				// Freeze playback so the playhead survives a round-trip through this tab
 				animation_player_.pause();
@@ -169,6 +183,9 @@ void App::renderGui_() {
 	ImGui::SliderFloat("Shoe R", &scaleRef(BodyPart::RightFoot), 0.1F, 3.0F);
 	ImGui::SliderFloat("Left Brow", &scaleRef(BodyPart::LeftBrow), 0.1F, 3.0F);
 	ImGui::SliderFloat("Right Brow", &scaleRef(BodyPart::RightBrow), 0.1F, 3.0F);
+	if (ImGui::Button("Reset Scale")) {
+		scales_.fill(1.0F);
+	}
 	ImGui::End();
 }
 
